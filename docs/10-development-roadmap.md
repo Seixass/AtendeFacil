@@ -1,0 +1,11 @@
+# 10 — Roadmap e status
+
+| Fase | Status |
+|---|---|
+| 0 — Auditoria e planejamento | em andamento |
+| 1 — Fundação | pendente |
+| 2 — Auth e multi-tenancy | pendente |
+| 3 — WhatsApp Cloud API | pendente |
+| 4 — Atendimento | pendente |
+| 5 — Automações | pendente |
+| 6 — Finalização da demo | pendente |
