@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth';
 
 const NAV = [
   { href: '/inbox', label: 'Atendimento' },
+  { href: '/automations', label: 'Automações' },
   { href: '/contacts', label: 'Contatos' },
   { href: '/settings', label: 'Configurações' },
 ];

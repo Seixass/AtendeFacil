@@ -52,3 +52,29 @@ export interface Member {
   email: string;
   role: Role;
 }
+
+export type AutomationTrigger = 'FIRST_MESSAGE' | 'KEYWORD' | 'ANY_MESSAGE';
+
+export type AutomationAction =
+  | { type: 'send_message'; text: string }
+  | { type: 'send_options'; text: string; options: string[] }
+  | { type: 'handoff'; text?: string }
+  | { type: 'close'; text?: string };
+
+export interface Automation {
+  id: string;
+  name: string;
+  isActive: boolean;
+  trigger: AutomationTrigger;
+  triggerValue: string | null;
+  priority: number;
+  actions: AutomationAction[];
+}
+
+export interface AutomationExecution {
+  id: string;
+  status: 'SUCCESS' | 'FAILED' | 'SKIPPED';
+  error: string | null;
+  createdAt: string;
+  automation: { id: string; name: string };
+}
