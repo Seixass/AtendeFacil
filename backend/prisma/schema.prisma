@@ -103,6 +103,7 @@ model User {
 
   memberships           Membership[]
   assignedConversations Conversation[]
+  sentMessages          Message[]      @relation("MessageSentBy")
   refreshTokens         RefreshToken[]
 }
 
@@ -202,6 +203,8 @@ model Conversation {
   phoneNumberId String             @db.Uuid
   status        ConversationStatus @default(BOT)
   assignedToId  String?            @db.Uuid
+  /// Quando foi encerrada (relatórios). Nulo em conversas abertas e nas encerradas antes deste campo existir.
+  closedAt      DateTime?
   lastMessageAt DateTime           @default(now())
   /// Última mensagem recebida do contato: base da janela de atendimento de 24h
   lastInboundAt DateTime?
@@ -231,6 +234,8 @@ model Message {
   /// ID da mensagem na Meta (wamid). Único: previne duplicidade de processamento.
   waMessageId    String?          @unique
   status         MessageStatus
+  /// Atendente que enviou (só em mensagens AGENT; nulo nas anteriores a este campo)
+  sentById       String?          @db.Uuid
   errorCode      String?
   errorMessage   String?
   createdAt      DateTime         @default(now())
@@ -238,8 +243,10 @@ model Message {
 
   tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   conversation Conversation @relation(fields: [conversationId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  sentBy       User?        @relation("MessageSentBy", fields: [sentById], references: [id], onDelete: SetNull)
 
   @@unique([id, tenantId])
+  @@index([sentById])
   @@index([conversationId, createdAt])
   @@index([tenantId, createdAt])
 }

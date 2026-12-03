@@ -51,6 +51,7 @@ export async function sendConversationText(input: SendTextInput) {
       type: 'TEXT',
       body: input.text,
       status: 'QUEUED',
+      sentById: input.sender === 'AGENT' ? (input.userId ?? null) : null,
     },
   });
 

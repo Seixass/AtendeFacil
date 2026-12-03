@@ -140,7 +140,7 @@ export async function closeConversation(tenantId: string, id: string) {
   if (conversation.status === 'CLOSED') throw conflict('Conversa já encerrada');
   await getPrisma().conversation.updateMany({
     where: { id, tenantId },
-    data: { status: 'CLOSED', assignedToId: null },
+    data: { status: 'CLOSED', assignedToId: null, closedAt: new Date() },
   });
   publishTenantEvent(tenantId, { type: 'conversation.updated', conversationId: id });
   return getConversation(tenantId, id);

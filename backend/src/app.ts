@@ -18,6 +18,7 @@ import { conversationsRouter } from './modules/conversations/conversations.route
 import { contactsRouter } from './modules/contacts/contacts.routes';
 import { eventsRouter } from './modules/events/events.routes';
 import { dashboardRouter } from './modules/dashboard/dashboard.routes';
+import { reportsRouter } from './modules/reports/reports.routes';
 import { automationsRouter } from './modules/automations/automations.routes';
 import { handleInboundMessage } from './modules/automations/automation.engine';
 
@@ -53,6 +54,7 @@ export function createApp() {
   app.use(eventsRouter);
   app.use(automationsRouter);
   app.use(dashboardRouter);
+  app.use(reportsRouter);
   app.use(createWebhookRouter(processWebhook));
 
   app.use(notFoundHandler);
