@@ -58,7 +58,10 @@ export async function sendConversationText(input: SendTextInput) {
     const { waMessageId } = await sendTextMessage({
       phoneNumberId: conversation.phoneNumber.metaPhoneNumberId,
       accessToken,
-      to: conversation.contact.waId,
+      // Contato sem telefone (usuário com nome de usuário): responde pelo BSUID.
+      ...(conversation.contact.waId
+        ? { to: conversation.contact.waId }
+        : { recipient: conversation.contact.bsuid ?? undefined }),
       body: input.text,
     });
     const [sent] = await prisma.$transaction([

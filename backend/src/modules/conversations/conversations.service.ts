@@ -11,7 +11,7 @@ const conversationSelect = {
   lastInboundAt: true,
   createdAt: true,
   assignedTo: { select: { id: true, name: true } },
-  contact: { select: { id: true, waId: true, name: true } },
+  contact: { select: { id: true, waId: true, bsuid: true, name: true } },
 } as const;
 
 export const messageSelect = {

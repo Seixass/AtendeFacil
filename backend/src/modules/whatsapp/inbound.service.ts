@@ -1,4 +1,4 @@
-import type { MessageStatus, MessageType } from '../../generated/prisma/client';
+import type { MessageStatus, MessageType, Prisma } from '../../generated/prisma/client';
 import type {
   InboundMessage,
   ParsedWebhook,
@@ -107,6 +107,38 @@ async function runOnce(
   }
 }
 
+/** Resolve (ou cria) o contato por telefone e/ou BSUID, completando identificadores que faltavam. */
+async function resolveContact(
+  tx: Prisma.TransactionClient,
+  tenantId: string,
+  ids: { waId: string | null; bsuid: string | null; name?: string },
+) {
+  const conditions = [
+    ...(ids.waId ? [{ waId: ids.waId }] : []),
+    ...(ids.bsuid ? [{ bsuid: ids.bsuid }] : []),
+  ];
+  const matches = await tx.contact.findMany({ where: { tenantId, OR: conditions } });
+  const byPhone = ids.waId ? matches.find((c) => c.waId === ids.waId) : undefined;
+  const byBsuid = ids.bsuid ? matches.find((c) => c.bsuid === ids.bsuid) : undefined;
+  const contact = byPhone ?? byBsuid;
+
+  if (!contact) {
+    return tx.contact.create({
+      data: { tenantId, waId: ids.waId, bsuid: ids.bsuid, name: ids.name },
+    });
+  }
+  // Só completa um identificador se nenhum OUTRO contato já o possui (evita violar a unicidade).
+  const ambiguous = matches.length > 1;
+  const data: Prisma.ContactUpdateInput = {
+    ...(ids.name ? { name: ids.name } : {}),
+    ...(!ambiguous && !contact.waId && ids.waId ? { waId: ids.waId } : {}),
+    ...(!ambiguous && !contact.bsuid && ids.bsuid ? { bsuid: ids.bsuid } : {}),
+  };
+  return Object.keys(data).length
+    ? tx.contact.update({ where: { id: contact.id }, data })
+    : contact;
+}
+
 async function processInboundMessage(m: InboundMessage): Promise<Outcome> {
   const prisma = getPrisma();
   const phone = await prisma.phoneNumber.findUnique({
@@ -115,17 +147,14 @@ async function processInboundMessage(m: InboundMessage): Promise<Outcome> {
   // Número desconhecido ou inativo: não pertence a nenhum tenant ativo.
   if (!phone || !phone.isActive) return { ignored: true };
   const tenantId = phone.tenantId;
-  const waId = m.from.replace(/\D/g, '');
-  if (!waId) return { tenantId, ignored: true };
+  const waId = m.from?.replace(/\D/g, '') || null;
+  const bsuid = m.from_user_id ?? null;
+  if (!waId && !bsuid) return { tenantId, ignored: true };
   const when = toDate(m.timestamp);
 
-  try {
-    const inbound = await prisma.$transaction(async (tx) => {
-      const contact = await tx.contact.upsert({
-        where: { tenantId_waId: { tenantId, waId } },
-        create: { tenantId, waId, name: m.contactName },
-        update: m.contactName ? { name: m.contactName } : {},
-      });
+  const attempt = () =>
+    prisma.$transaction(async (tx) => {
+      const contact = await resolveContact(tx, tenantId, { waId, bsuid, name: m.contactName });
       let conversation = await tx.conversation.findFirst({
         where: {
           tenantId,
@@ -159,11 +188,19 @@ async function processInboundMessage(m: InboundMessage): Promise<Outcome> {
       });
       return { tenantId, conversationId: conversation.id, messageId: message.id, isFirstMessage };
     });
-    return { tenantId, inbound };
-  } catch (err) {
-    // Mesma mensagem processada em paralelo: a outra execução venceu.
-    if (isUniqueViolation(err)) return { tenantId, ignored: true };
-    throw err;
+
+  // Corrida na criação do contato/conversa (duas mensagens simultâneas do mesmo cliente) gera
+  // violação de unicidade: tenta de novo. Se a mensagem já existe, outra execução venceu.
+  for (let i = 0; ; i++) {
+    try {
+      return { tenantId, inbound: await attempt() };
+    } catch (err) {
+      if (!isUniqueViolation(err)) throw err;
+      if (await prisma.message.findUnique({ where: { waMessageId: m.id }, select: { id: true } })) {
+        return { tenantId, ignored: true };
+      }
+      if (i >= 2) throw err;
+    }
   }
 }
 

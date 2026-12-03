@@ -178,8 +178,11 @@ model PhoneNumber {
 model Contact {
   id        String   @id @default(uuid()) @db.Uuid
   tenantId  String   @db.Uuid
-  /// wa_id do WhatsApp (telefone normalizado, só dígitos)
-  waId      String
+  /// wa_id do WhatsApp (telefone, só dígitos). Pode faltar: usuários com nome de usuário
+  /// só são identificados pelo BSUID. Ao menos um entre waId e bsuid é obrigatório (CHECK na migration).
+  waId      String?
+  /// ID do usuário no escopo da empresa (user_id / from_user_id nos webhooks da Meta)
+  bsuid     String?
   name      String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -188,6 +191,7 @@ model Contact {
   conversations Conversation[]
 
   @@unique([tenantId, waId])
+  @@unique([tenantId, bsuid])
   @@unique([id, tenantId])
 }
 

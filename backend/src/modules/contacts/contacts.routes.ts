@@ -20,10 +20,11 @@ function searchConditions(search: string) {
   return [
     { name: { contains: search, mode: 'insensitive' as const } },
     ...(digits ? [{ waId: { contains: digits } }] : []),
+    { bsuid: { contains: search, mode: 'insensitive' as const } },
   ];
 }
 
-const select = { id: true, waId: true, name: true, createdAt: true } as const;
+const select = { id: true, waId: true, bsuid: true, name: true, createdAt: true } as const;
 
 contactsRouter.get('/contacts', async (req, res) => {
   const { tenantId } = auth(req);

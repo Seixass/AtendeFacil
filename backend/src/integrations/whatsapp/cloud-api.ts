@@ -16,7 +16,7 @@ const successResponse = z.looseObject({
   messages: z.array(z.looseObject({ id: z.string() })).min(1),
 });
 
-// Formato de erro ainda não confirmado na documentação lida: leitura tolerante.
+// Formato de erro (webhook de status): code inteiro, title, message, error_data.details. Leitura tolerante.
 const errorResponse = z.looseObject({
   error: z
     .looseObject({
@@ -29,14 +29,18 @@ const errorResponse = z.looseObject({
 export interface SendTextParams {
   phoneNumberId: string;
   accessToken: string;
-  /** Telefone do destinatário (wa_id, só dígitos). */
-  to: string;
+  /** Destinatário: telefone (`to`) ou, sem telefone, o BSUID (`recipient`). Informe um dos dois. */
+  to?: string;
+  recipient?: string;
   body: string;
   timeoutMs?: number;
 }
 
 /** Envia mensagem de texto livre (só permitido dentro da janela de atendimento). */
 export async function sendTextMessage(params: SendTextParams): Promise<{ waMessageId: string }> {
+  if (!params.to && !params.recipient) {
+    throw new WhatsAppApiError('Destinatário ausente (to ou recipient)', null);
+  }
   const version = getEnv().META_GRAPH_API_VERSION;
   const url = `https://graph.facebook.com/${version}/${encodeURIComponent(params.phoneNumberId)}/messages`;
 
@@ -51,7 +55,8 @@ export async function sendTextMessage(params: SendTextParams): Promise<{ waMessa
       body: JSON.stringify({
         messaging_product: 'whatsapp',
         recipient_type: 'individual',
-        to: params.to,
+        // Documentação: para BSUID, troca-se `to` por `recipient` (se ambos, `to` prevalece).
+        ...(params.to ? { to: params.to } : { recipient: params.recipient }),
         type: 'text',
         text: { body: params.body },
       }),
