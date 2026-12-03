@@ -67,18 +67,18 @@ export default function ContactsPage() {
         onChange={(e) => setSearch(e.target.value)}
       />
       <Card className="p-0">
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-line">
           {contacts.map((c) => (
             <li key={c.id} className="flex items-center justify-between px-5 py-3 text-sm">
               <span className="font-medium">{c.name ?? 'Sem nome'}</span>
-              <span className="text-slate-500">
+              <span className="text-muted">
                 {c.waId ? `+${c.waId}` : 'sem telefone (nome de usuário)'} · desde{' '}
                 {formatWhen(c.createdAt)}
               </span>
             </li>
           ))}
           {contacts.length === 0 && (
-            <li className="px-5 py-6 text-center text-sm text-slate-500">Nenhum contato.</li>
+            <li className="px-5 py-6 text-center text-sm text-muted">Nenhum contato.</li>
           )}
         </ul>
       </Card>

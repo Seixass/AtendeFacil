@@ -76,9 +76,9 @@ export default function RegisterPage() {
           {busy ? 'Criando…' : 'Criar conta'}
         </Button>
       </form>
-      <p className="text-center text-sm text-slate-600">
+      <p className="text-center text-sm text-muted">
         Já tem conta?{' '}
-        <Link href="/login" className="font-medium text-emerald-700 hover:underline">
+        <Link href="/login" className="font-medium text-success hover:underline">
           Entrar
         </Link>
       </p>

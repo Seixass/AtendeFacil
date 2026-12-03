@@ -8,9 +8,9 @@ import type { DashboardMetrics } from '@/lib/types';
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
     <Card>
-      <p className="text-sm text-slate-500">{label}</p>
+      <p className="text-sm text-muted">{label}</p>
       <p className="mt-1 text-3xl font-bold">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </Card>
   );
 }
@@ -33,28 +33,28 @@ function MessagesChart({ series }: { series: DashboardMetrics['messages']['serie
             <div className="flex flex-1 items-end justify-center gap-1">
               <div
                 title={`Recebidas: ${d.inbound}`}
-                className="w-full max-w-4 rounded-t bg-sky-500"
+                className="w-full max-w-4 rounded-t bg-info"
                 style={{ height: `${(d.inbound / max) * 100}%`, minHeight: d.inbound ? 3 : 0 }}
               />
               <div
                 title={`Enviadas: ${d.outbound}`}
-                className="w-full max-w-4 rounded-t bg-emerald-600"
+                className="w-full max-w-4 rounded-t bg-accent"
                 style={{ height: `${(d.outbound / max) * 100}%`, minHeight: d.outbound ? 3 : 0 }}
               />
             </div>
-            <p className="mt-2 text-center text-xs text-slate-500">
+            <p className="mt-2 text-center text-xs text-muted">
               {shortDay(d.day)}
               <span className="hidden sm:block">{dayMonth(d.day)}</span>
             </p>
           </div>
         ))}
       </div>
-      <div className="mt-3 flex gap-4 text-xs text-slate-600">
+      <div className="mt-3 flex gap-4 text-xs text-muted">
         <span className="flex items-center gap-1.5">
-          <span className="inline-block size-2.5 rounded bg-sky-500" /> Recebidas
+          <span className="inline-block size-2.5 rounded bg-info" /> Recebidas
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block size-2.5 rounded bg-emerald-600" /> Enviadas
+          <span className="inline-block size-2.5 rounded bg-accent" /> Enviadas
         </span>
       </div>
       <table className="sr-only">
@@ -94,10 +94,10 @@ export default function DashboardPage() {
     <div className="mx-auto h-full max-w-4xl space-y-6 overflow-y-auto p-4 sm:p-6">
       <div>
         <h1 className="text-xl font-bold">Painel</h1>
-        <p className="text-sm text-slate-500">Últimos {m?.periodDays ?? 7} dias</p>
+        <p className="text-sm text-muted">Últimos {m?.periodDays ?? 7} dias</p>
       </div>
       <ErrorBanner message={error} />
-      {!m && !error && <p className="text-slate-500">Carregando…</p>}
+      {!m && !error && <p className="text-muted">Carregando…</p>}
       {m && (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -118,7 +118,7 @@ export default function DashboardPage() {
           <Card>
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-semibold">Mensagens por dia</h2>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted">
                 {m.messages.totals.inbound} recebidas · {m.messages.totals.outbound} enviadas
               </p>
             </div>
@@ -156,7 +156,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="flex justify-between">
                   <dt>Com falha</dt>
-                  <dd className="font-medium text-red-700">{m.automations.executions.FAILED}</dd>
+                  <dd className="font-medium text-danger">{m.automations.executions.FAILED}</dd>
                 </div>
                 <div className="flex justify-between">
                   <dt>Ignoradas (limite)</dt>

@@ -75,7 +75,7 @@ export default function SettingsPage() {
               {p.metaPhoneNumberId}
             </li>
           ))}
-          {phones.length === 0 && <li className="text-slate-500">Nenhum número conectado.</li>}
+          {phones.length === 0 && <li className="text-muted">Nenhum número conectado.</li>}
         </ul>
         {canManage ? (
           <form
@@ -133,13 +133,13 @@ export default function SettingsPage() {
             </div>
           </form>
         ) : (
-          <p className="text-sm text-slate-500">Somente administradores podem conectar números.</p>
+          <p className="text-sm text-muted">Somente administradores podem conectar números.</p>
         )}
       </Card>
 
       <Card>
         <h2 className="mb-3 font-semibold">Equipe</h2>
-        <ul className="mb-4 divide-y divide-slate-100 text-sm">
+        <ul className="mb-4 divide-y divide-line text-sm">
           {members.map((m) => (
             <li key={m.membershipId} className="flex items-center justify-between py-2">
               <span>
@@ -187,11 +187,11 @@ export default function SettingsPage() {
               onChange={(e) => setMember({ ...member, password: e.target.value })}
             />
             <label className="block text-sm">
-              <span className="mb-1 block font-medium text-slate-700">Papel</span>
+              <span className="mb-1 block font-medium text-fg">Papel</span>
               <select
                 value={member.role}
                 onChange={(e) => setMember({ ...member, role: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                className="w-full rounded-lg border border-line px-3 py-2"
               >
                 <option value="AGENT">Atendente</option>
                 {session?.role === 'OWNER' && <option value="ADMIN">Administrador</option>}

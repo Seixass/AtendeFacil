@@ -20,9 +20,9 @@ const PRESETS = [
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
     <Card>
-      <p className="text-sm text-slate-500">{label}</p>
+      <p className="text-sm text-muted">{label}</p>
       <p className="mt-1 text-2xl font-bold">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </Card>
   );
 }
@@ -47,12 +47,12 @@ function Bars({
           <div
             key={i.key}
             title={`${i.label}: ${i.value}`}
-            className="flex-1 rounded-t bg-sky-500"
+            className="flex-1 rounded-t bg-info"
             style={{ height: `${(i.value / max) * 100}%`, minHeight: i.value ? 2 : 0 }}
           />
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-xs text-slate-500">
+      <div className="mt-1 flex justify-between text-xs text-muted">
         <span>{items[0]?.label}</span>
         <span>{items.at(-1)?.label}</span>
       </div>
@@ -100,7 +100,7 @@ export default function ReportsPage() {
 
   if (!allowed) {
     return (
-      <div className="p-6 text-slate-600">
+      <div className="p-6 text-muted">
         Relatórios estão disponíveis apenas para proprietários e administradores.
       </div>
     );
@@ -116,7 +116,7 @@ export default function ReportsPage() {
     <div className="mx-auto h-full max-w-5xl space-y-6 overflow-y-auto p-4 sm:p-6">
       <div>
         <h1 className="text-xl font-bold">Relatórios</h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-muted">
           Horários no fuso {data?.timezone ?? 'America/Sao_Paulo'} · período máximo de 92 dias
         </p>
       </div>
@@ -130,24 +130,24 @@ export default function ReportsPage() {
           }}
         >
           <label className="text-sm">
-            <span className="block text-xs font-medium text-slate-500">De</span>
+            <span className="block text-xs font-medium text-muted">De</span>
             <input
               type="date"
               value={from}
               max={to}
               onChange={(e) => setFrom(e.target.value)}
-              className="mt-1 rounded-lg border border-slate-300 px-2 py-1.5"
+              className="mt-1 rounded-lg border border-line px-2 py-1.5"
               required
             />
           </label>
           <label className="text-sm">
-            <span className="block text-xs font-medium text-slate-500">Até</span>
+            <span className="block text-xs font-medium text-muted">Até</span>
             <input
               type="date"
               value={to}
               min={from}
               onChange={(e) => setTo(e.target.value)}
-              className="mt-1 rounded-lg border border-slate-300 px-2 py-1.5"
+              className="mt-1 rounded-lg border border-line px-2 py-1.5"
               required
             />
           </label>
@@ -173,11 +173,11 @@ export default function ReportsPage() {
       </Card>
 
       <ErrorBanner message={error} />
-      {!data && !error && <p className="text-slate-500">Carregando…</p>}
+      {!data && !error && <p className="text-muted">Carregando…</p>}
 
       {data && s && (
         <>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted">
             Período exibido: {dayMonth(data.range.from)} a {dayMonth(data.range.to)}
           </p>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -201,7 +201,7 @@ export default function ReportsPage() {
               hint={durationHint(s.resolution)}
             />
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             Valores grandes são médias; a mediana ao lado resiste a casos extremos. Conversas
             encerradas antes do registro de horário de encerramento não entram no tempo até
             encerrar, e mensagens de atendentes antigas não têm autoria.
@@ -245,10 +245,10 @@ export default function ReportsPage() {
                 </Button>
               </div>
               {data.agents.length === 0 ? (
-                <p className="text-sm text-slate-500">Nenhuma resposta de atendente no período.</p>
+                <p className="text-sm text-muted">Nenhuma resposta de atendente no período.</p>
               ) : (
                 <table className="w-full text-sm">
-                  <thead className="text-left text-xs text-slate-500">
+                  <thead className="text-left text-xs text-muted">
                     <tr>
                       <th className="py-1">Nome</th>
                       <th className="py-1 text-right">Mensagens</th>
@@ -257,7 +257,7 @@ export default function ReportsPage() {
                   </thead>
                   <tbody>
                     {data.agents.map((a) => (
-                      <tr key={a.id} className="border-t border-slate-100">
+                      <tr key={a.id} className="border-t border-line">
                         <td className="py-1.5">{a.name}</td>
                         <td className="py-1.5 text-right">{a.messages}</td>
                         <td className="py-1.5 text-right">{a.conversations}</td>
@@ -275,10 +275,10 @@ export default function ReportsPage() {
                 </Button>
               </div>
               {data.automations.length === 0 ? (
-                <p className="text-sm text-slate-500">Nenhuma automação executada no período.</p>
+                <p className="text-sm text-muted">Nenhuma automação executada no período.</p>
               ) : (
                 <table className="w-full text-sm">
-                  <thead className="text-left text-xs text-slate-500">
+                  <thead className="text-left text-xs text-muted">
                     <tr>
                       <th className="py-1">Nome</th>
                       <th className="py-1 text-right">Sucesso</th>
@@ -288,10 +288,10 @@ export default function ReportsPage() {
                   </thead>
                   <tbody>
                     {data.automations.map((a) => (
-                      <tr key={a.id} className="border-t border-slate-100">
+                      <tr key={a.id} className="border-t border-line">
                         <td className="py-1.5">{a.name}</td>
                         <td className="py-1.5 text-right">{a.success}</td>
-                        <td className="py-1.5 text-right text-red-700">{a.failed}</td>
+                        <td className="py-1.5 text-right text-danger">{a.failed}</td>
                         <td className="py-1.5 text-right">{a.skipped}</td>
                       </tr>
                     ))}

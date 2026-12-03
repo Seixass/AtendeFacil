@@ -135,21 +135,21 @@ export default function AutomationsPage() {
   return (
     <div className="mx-auto h-full max-w-3xl space-y-6 overflow-y-auto p-6">
       <h1 className="text-xl font-bold">Automações</h1>
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-muted">
         Regras que respondem automaticamente enquanto a conversa está no modo automático. A primeira
         regra ativa (menor prioridade) que combinar com a mensagem é executada.
       </p>
       <ErrorBanner message={error} />
 
       <Card className="p-0">
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-line">
           {automations.map((a) => (
             <li key={a.id} className="space-y-1 px-5 py-3 text-sm">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <span className="font-medium">{a.name}</span>{' '}
                   <span
-                    className={`rounded-full px-2 py-0.5 text-xs ${a.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`}
+                    className={`rounded-full px-2 py-0.5 text-xs ${a.isActive ? 'bg-accent-soft text-success' : 'bg-surface-2 text-muted'}`}
                   >
                     {a.isActive ? 'Ativa' : 'Inativa'}
                   </span>
@@ -165,11 +165,11 @@ export default function AutomationsPage() {
                   </div>
                 )}
               </div>
-              <p className="text-slate-600">
+              <p className="text-muted">
                 {TRIGGER_LABEL[a.trigger]}
                 {a.triggerValue ? ` (${a.triggerValue})` : ''} · prioridade {a.priority}
               </p>
-              <ul className="list-disc pl-5 text-slate-600">
+              <ul className="list-disc pl-5 text-muted">
                 {a.actions.map((act, i) => (
                   <li key={i}>{summary(act)}</li>
                 ))}
@@ -177,9 +177,7 @@ export default function AutomationsPage() {
             </li>
           ))}
           {automations.length === 0 && (
-            <li className="px-5 py-6 text-center text-sm text-slate-500">
-              Nenhuma automação criada.
-            </li>
+            <li className="px-5 py-6 text-center text-sm text-muted">Nenhuma automação criada.</li>
           )}
         </ul>
       </Card>
@@ -206,11 +204,11 @@ export default function AutomationsPage() {
                 onChange={(e) => setPriority(Number(e.target.value))}
               />
               <label className="block text-sm">
-                <span className="mb-1 block font-medium text-slate-700">Quando</span>
+                <span className="mb-1 block font-medium text-fg">Quando</span>
                 <select
                   value={trigger}
                   onChange={(e) => setTrigger(e.target.value as AutomationTrigger)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                  className="w-full rounded-lg border border-line px-3 py-2"
                 >
                   {(Object.keys(TRIGGER_LABEL) as AutomationTrigger[]).map((t) => (
                     <option key={t} value={t}>
@@ -232,8 +230,8 @@ export default function AutomationsPage() {
 
             <div className="space-y-3">
               {drafts.map((d, i) => (
-                <fieldset key={i} className="space-y-2 rounded-lg border border-slate-200 p-3">
-                  <legend className="px-1 text-xs font-medium text-slate-500">Ação {i + 1}</legend>
+                <fieldset key={i} className="space-y-2 rounded-lg border border-line p-3">
+                  <legend className="px-1 text-xs font-medium text-muted">Ação {i + 1}</legend>
                   <div className="flex gap-2">
                     <select
                       aria-label={`Tipo da ação ${i + 1}`}
@@ -241,7 +239,7 @@ export default function AutomationsPage() {
                       onChange={(e) =>
                         patchDraft(i, { type: e.target.value as ActionDraft['type'] })
                       }
-                      className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                      className="rounded-lg border border-line px-3 py-2 text-sm"
                     >
                       {(Object.keys(ACTION_LABEL) as AutomationAction['type'][]).map((t) => (
                         <option key={t} value={t}>
@@ -271,7 +269,7 @@ export default function AutomationsPage() {
                         ? 'Mensagem (opcional)'
                         : 'Mensagem para o cliente'
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-line px-3 py-2 text-sm"
                   />
                   {d.type === 'send_options' && (
                     <textarea
@@ -281,7 +279,7 @@ export default function AutomationsPage() {
                       required
                       rows={3}
                       placeholder={'Uma opção por linha (mínimo 2)\nAgendar horário\nVer preços'}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-line px-3 py-2 text-sm"
                     />
                   )}
                 </fieldset>
@@ -302,19 +300,19 @@ export default function AutomationsPage() {
       )}
 
       <Card className="p-0">
-        <h2 className="border-b border-slate-100 px-5 py-3 font-semibold">Últimas execuções</h2>
-        <ul className="divide-y divide-slate-100 text-sm">
+        <h2 className="border-b border-line px-5 py-3 font-semibold">Últimas execuções</h2>
+        <ul className="divide-y divide-line text-sm">
           {executions.map((x) => (
             <li key={x.id} className="flex items-center justify-between px-5 py-2">
               <span>
                 {x.automation.name} · {EXEC_LABEL[x.status]}
-                {x.error && <span className="text-red-600"> · {x.error}</span>}
+                {x.error && <span className="text-danger"> · {x.error}</span>}
               </span>
-              <span className="text-slate-500">{formatWhen(x.createdAt)}</span>
+              <span className="text-muted">{formatWhen(x.createdAt)}</span>
             </li>
           ))}
           {executions.length === 0 && (
-            <li className="px-5 py-4 text-center text-slate-500">Nenhuma execução ainda.</li>
+            <li className="px-5 py-4 text-center text-muted">Nenhuma execução ainda.</li>
           )}
         </ul>
       </Card>

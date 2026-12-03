@@ -58,9 +58,9 @@ export default function LoginPage() {
           {busy ? 'Entrando…' : 'Entrar'}
         </Button>
       </form>
-      <p className="text-center text-sm text-slate-600">
+      <p className="text-center text-sm text-muted">
         Ainda não tem conta?{' '}
-        <Link href="/register" className="font-medium text-emerald-700 hover:underline">
+        <Link href="/register" className="font-medium text-success hover:underline">
           Cadastre sua empresa
         </Link>
       </p>

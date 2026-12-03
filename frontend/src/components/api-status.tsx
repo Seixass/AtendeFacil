@@ -19,9 +19,9 @@ export function ApiStatus() {
   }, []);
 
   const styles: Record<State, string> = {
-    checking: 'bg-slate-100 text-slate-600',
-    online: 'bg-emerald-100 text-emerald-800',
-    offline: 'bg-red-100 text-red-800',
+    checking: 'bg-surface-2 text-muted',
+    online: 'bg-accent-soft text-success',
+    offline: 'bg-danger-soft text-danger',
   };
   const labels: Record<State, string> = {
     checking: 'Verificando API…',

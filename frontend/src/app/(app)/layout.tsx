@@ -25,14 +25,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, [loading, session, router]);
 
   if (loading || !session) {
-    return <div className="grid min-h-screen place-items-center text-slate-500">Carregando…</div>;
+    return <div className="grid min-h-screen place-items-center text-muted">Carregando…</div>;
   }
 
   return (
     <div className="flex h-screen flex-col">
-      <header className="flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2 sm:px-4">
+      <header className="flex items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2 sm:px-4">
         <div className="flex min-w-0 items-center gap-3 sm:gap-6">
-          <span className="hidden text-lg font-bold text-emerald-700 sm:inline">AtendeFácil</span>
+          <span className="hidden text-lg font-bold text-success sm:inline">AtendeFácil</span>
           <nav className="flex gap-1 overflow-x-auto" aria-label="Principal">
             {NAV.filter((i) => !i.managersOnly || session.role !== 'AGENT').map((item) => (
               <Link
@@ -41,8 +41,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 aria-current={pathname.startsWith(item.href) ? 'page' : undefined}
                 className={`shrink-0 rounded-lg px-2.5 py-1.5 text-sm font-medium sm:px-3 ${
                   pathname.startsWith(item.href)
-                    ? 'bg-emerald-50 text-emerald-800'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-accent-soft text-success'
+                    : 'text-muted hover:bg-surface-2'
                 }`}
               >
                 {item.label}
@@ -51,7 +51,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </nav>
         </div>
         <div className="flex items-center gap-3 text-sm">
-          <span className="hidden text-slate-600 lg:inline">
+          <span className="hidden text-muted lg:inline">
             {session.tenant.name} · {session.user.name}
           </span>
           <Button
