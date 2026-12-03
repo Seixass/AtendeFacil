@@ -1,1 +1,162 @@
 @import 'tailwindcss';
+
+/*
+ * Design tokens. Tema escuro é o padrão; o claro usa os mesmos nomes (data-theme="light").
+ * Contraste de texto/fundo verificado ≥ 4.5:1 (WCAG AA) nos dois temas.
+ */
+:root {
+  color-scheme: dark;
+  --bg: #0b0f14;
+  --surface: #121821;
+  --surface-2: #1a2230;
+  --line: rgb(255 255 255 / 0.1);
+  --fg: #e8edf3;
+  --muted: #98a4b3;
+  --accent: #34d399;
+  --accent-fg: #04130d;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --info: #60a5fa;
+
+  /* soft = fundo translúcido do estado */
+  --accent-soft: rgb(52 211 153 / 0.14);
+  --warning-soft: rgb(251 191 36 / 0.14);
+  --danger-soft: rgb(248 113 113 / 0.14);
+  --info-soft: rgb(96 165 250 / 0.14);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.06);
+
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --surface-2: #eef2f6;
+  --line: rgb(15 23 42 / 0.12);
+  --fg: #0f172a;
+  --muted: #526072;
+  --accent: #047857;
+  --accent-fg: #ffffff;
+  --success: #047857;
+  --warning: #92400e;
+  --danger: #b91c1c;
+  --info: #1d4ed8;
+  --accent-soft: rgb(4 120 87 / 0.1);
+  --warning-soft: rgb(146 64 14 / 0.1);
+  --danger-soft: rgb(185 28 28 / 0.08);
+  --info-soft: rgb(29 78 216 / 0.08);
+  --shadow-float: 0 12px 32px rgb(15 23 42 / 0.16), 0 0 0 1px rgb(15 23 42 / 0.06);
+}
+
+/* Liga os tokens ao Tailwind: bg-surface, text-muted, border-line, rounded-md... */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-accent-soft: var(--accent-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-info-soft: var(--info-soft);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --shadow-float: var(--shadow-float);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background:
+    radial-gradient(
+      1200px 520px at 8% -10%,
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 60%
+    ),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Movimento funcional: só transform/opacity, 120–200 ms. */
+@keyframes af-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes af-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes af-slide-left {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes af-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes af-shimmer {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.af-fade-in {
+  animation: af-fade-in var(--dur-base) var(--ease);
+}
+.af-rise {
+  animation: af-rise var(--dur-base) var(--ease);
+}
+.af-drawer {
+  animation: af-slide-left var(--dur-base) var(--ease);
+}
+.af-toast {
+  animation: af-slide-up var(--dur-base) var(--ease);
+}
+.af-skeleton {
+  animation: af-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .af-fade-in,
+  .af-rise,
+  .af-drawer,
+  .af-toast,
+  .af-skeleton {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
