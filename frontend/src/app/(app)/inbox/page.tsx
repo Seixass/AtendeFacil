@@ -88,6 +88,7 @@ export default function InboxPage() {
         filter={filter}
         hasMore={nextCursor !== null}
         loading={loading}
+        hideOnMobile={selected !== null}
         onFilter={setFilter}
         onSelect={setSelectedId}
         onLoadMore={loadMore}
@@ -99,9 +100,10 @@ export default function InboxPage() {
           refreshKey={refreshKey}
           currentUserId={session.user.id}
           onChanged={reload}
+          onBack={() => setSelectedId(null)}
         />
       ) : (
-        <div className="grid flex-1 place-items-center text-slate-500">
+        <div className="hidden flex-1 place-items-center text-slate-500 md:grid">
           {error ?? 'Selecione uma conversa para começar o atendimento.'}
         </div>
       )}

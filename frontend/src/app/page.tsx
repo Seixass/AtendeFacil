@@ -11,7 +11,7 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && session) router.replace('/inbox');
+    if (!loading && session) router.replace('/dashboard');
   }, [loading, session, router]);
 
   return (

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 
 const NAV = [
+  { href: '/dashboard', label: 'Painel' },
   { href: '/inbox', label: 'Atendimento' },
   { href: '/automations', label: 'Automações' },
   { href: '/contacts', label: 'Contatos' },
@@ -28,16 +29,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-screen flex-col">
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-2">
-        <div className="flex items-center gap-6">
-          <span className="text-lg font-bold text-emerald-700">AtendeFácil</span>
-          <nav className="flex gap-1" aria-label="Principal">
+      <header className="flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2 sm:px-4">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-6">
+          <span className="hidden text-lg font-bold text-emerald-700 sm:inline">AtendeFácil</span>
+          <nav className="flex gap-1 overflow-x-auto" aria-label="Principal">
             {NAV.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={pathname.startsWith(item.href) ? 'page' : undefined}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
+                className={`shrink-0 rounded-lg px-2.5 py-1.5 text-sm font-medium sm:px-3 ${
                   pathname.startsWith(item.href)
                     ? 'bg-emerald-50 text-emerald-800'
                     : 'text-slate-600 hover:bg-slate-100'
@@ -49,7 +50,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </nav>
         </div>
         <div className="flex items-center gap-3 text-sm">
-          <span className="text-slate-600">
+          <span className="hidden text-slate-600 lg:inline">
             {session.tenant.name} · {session.user.name}
           </span>
           <Button

@@ -78,3 +78,21 @@ export interface AutomationExecution {
   createdAt: string;
   automation: { id: string; name: string };
 }
+
+export interface DashboardMetrics {
+  timezone: string;
+  periodDays: number;
+  conversations: {
+    byStatus: Record<ConversationStatus, number>;
+    open: number;
+    newInPeriod: number;
+  };
+  contacts: number;
+  messages: {
+    totals: { inbound: number; outbound: number };
+    series: { day: string; inbound: number; outbound: number }[];
+    outboundBySender: { AGENT: number; AUTOMATION: number };
+    automationShare: number;
+  };
+  automations: { executions: { SUCCESS: number; FAILED: number; SKIPPED: number } };
+}

@@ -13,6 +13,8 @@ interface Props {
   refreshKey: number;
   currentUserId: string;
   onChanged: () => void;
+  /** Volta para a lista (telas pequenas). */
+  onBack: () => void;
 }
 
 interface MessagePage {
@@ -20,7 +22,7 @@ interface MessagePage {
   nextCursor: string | null;
 }
 
-export function ChatPanel({ conversation, refreshKey, currentUserId, onChanged }: Props) {
+export function ChatPanel({ conversation, refreshKey, currentUserId, onChanged, onBack }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [text, setText] = useState('');
@@ -97,12 +99,21 @@ export function ChatPanel({ conversation, refreshKey, currentUserId, onChanged }
   return (
     <section className="flex h-full min-w-0 flex-1 flex-col bg-slate-50">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3">
-        <div>
-          <h2 className="font-semibold">{contactLabel(conversation.contact)}</h2>
-          <p className="text-xs text-slate-500">
-            +{conversation.contact.waId}
-            {conversation.assignedTo && ` · Atendente: ${conversation.assignedTo.name}`}
-          </p>
+        <div className="flex min-w-0 items-center gap-2">
+          <button
+            onClick={onBack}
+            aria-label="Voltar para a lista"
+            className="rounded-lg px-2 py-1 text-lg text-slate-600 hover:bg-slate-100 md:hidden"
+          >
+            ←
+          </button>
+          <div className="min-w-0">
+            <h2 className="truncate font-semibold">{contactLabel(conversation.contact)}</h2>
+            <p className="text-xs text-slate-500">
+              +{conversation.contact.waId}
+              {conversation.assignedTo && ` · Atendente: ${conversation.assignedTo.name}`}
+            </p>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <StatusBadge status={conversation.status} />

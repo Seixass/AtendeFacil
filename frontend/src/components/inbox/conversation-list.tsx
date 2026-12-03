@@ -10,6 +10,8 @@ interface Props {
   filter: ConversationStatus | 'ALL';
   hasMore: boolean;
   loading: boolean;
+  /** Em telas pequenas, esconde a lista quando uma conversa está aberta. */
+  hideOnMobile: boolean;
   onFilter: (f: ConversationStatus | 'ALL') => void;
   onSelect: (id: string) => void;
   onLoadMore: () => void;
@@ -21,12 +23,15 @@ export function ConversationList({
   filter,
   hasMore,
   loading,
+  hideOnMobile,
   onFilter,
   onSelect,
   onLoadMore,
 }: Props) {
   return (
-    <aside className="flex h-full w-80 shrink-0 flex-col border-r border-slate-200 bg-white">
+    <aside
+      className={`${hideOnMobile ? 'hidden md:flex' : 'flex'} h-full w-full shrink-0 flex-col border-r border-slate-200 bg-white md:w-80`}
+    >
       <div className="border-b border-slate-200 p-3">
         <label className="block text-xs font-medium text-slate-500" htmlFor="status-filter">
           Filtrar

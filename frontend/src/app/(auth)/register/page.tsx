@@ -15,7 +15,7 @@ export default function RegisterPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!loading && session) router.replace('/inbox');
+    if (!loading && session) router.replace('/dashboard');
   }, [loading, session, router]);
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -27,7 +27,7 @@ export default function RegisterPage() {
     setError(null);
     try {
       await register(form);
-      router.replace('/inbox');
+      router.replace('/dashboard');
     } catch (err) {
       setError(errorMessage(err));
     } finally {
