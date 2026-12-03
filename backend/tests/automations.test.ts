@@ -280,13 +280,11 @@ describe('API de automações', () => {
     expect((await ag.get('/automations')).status).toBe(200);
     expect(
       (
-        await ag
-          .post('/automations')
-          .send({
-            name: 'Nova',
-            trigger: 'ANY_MESSAGE',
-            actions: [{ type: 'send_message', text: 'x' }],
-          })
+        await ag.post('/automations').send({
+          name: 'Nova',
+          trigger: 'ANY_MESSAGE',
+          actions: [{ type: 'send_message', text: 'x' }],
+        })
       ).status,
     ).toBe(403);
     expect((await ag.patch(`/automations/${auto.id}`).send({ isActive: false })).status).toBe(403);

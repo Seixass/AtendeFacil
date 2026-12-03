@@ -35,6 +35,7 @@ Autenticação por cookies `httpOnly` (`af_access`, `af_refresh`) ou `Authorizat
 | PATCH | `/automations/:id` | Atualiza (ao mudar gatilho, reenviar `trigger` e `triggerValue`) | OWNER, ADMIN |
 | DELETE | `/automations/:id` | Remove | OWNER, ADMIN |
 | GET | `/automations/executions` | Últimas 50 execuções | sessão |
+| GET | `/dashboard/metrics` | Métricas dos últimos 7 dias (fuso `America/Sao_Paulo`): conversas por status, mensagens por dia, % enviado por automação, execuções | sessão |
 | GET | `/webhooks/whatsapp` | Verificação da Meta (`hub.*`) | token de verificação |
 | POST | `/webhooks/whatsapp` | Eventos da Meta (assinatura obrigatória) | `X-Hub-Signature-256` |
 
