@@ -1,0 +1,52 @@
+# Uso: cp .env.example .env && docker compose up -d postgres
+# Para subir tudo: docker compose --profile app up --build
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: atendefacil
+      POSTGRES_PASSWORD: atendefacil
+      POSTGRES_DB: atendefacil
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U atendefacil -d atendefacil']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    profiles: ['app']
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://atendefacil:atendefacil@postgres:5432/atendefacil
+    ports:
+      - '3001:3001'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    profiles: ['app']
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:3001
+    ports:
+      - '3000:3000'
+    depends_on:
+      - backend
+
+  # Redis/BullMQ: adicionar quando o processamento assíncrono for necessário (FASE 5).
+  # redis:
+  #   image: redis:7-alpine
+
+volumes:
+  pgdata:
