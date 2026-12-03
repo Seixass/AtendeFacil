@@ -10,6 +10,10 @@ import { healthRouter } from './modules/health/health.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { usersRouter } from './modules/users/users.routes';
 import { tenantsRouter } from './modules/tenants/tenants.routes';
+import { createWebhookRouter } from './integrations/whatsapp/webhook';
+import { processWebhook } from './modules/whatsapp/inbound.service';
+import { whatsappRouter } from './modules/whatsapp/whatsapp.routes';
+import { messagesRouter } from './modules/messages/messages.routes';
 
 export function createApp() {
   const env = getEnv();
@@ -19,13 +23,24 @@ export function createApp() {
   app.use(helmet());
   app.use(cors({ origin: env.FRONTEND_URL, credentials: true }));
   app.use(pinoHttp({ logger }));
-  app.use(express.json({ limit: '1mb' }));
+  app.use(
+    express.json({
+      limit: '1mb',
+      // Guarda o corpo bruto para validar X-Hub-Signature-256 no webhook.
+      verify: (req, _res, buf) => {
+        (req as express.Request).rawBody = buf;
+      },
+    }),
+  );
   app.use(cookieParser());
 
   app.use(healthRouter);
   app.use(authRouter);
   app.use(usersRouter);
   app.use(tenantsRouter);
+  app.use(whatsappRouter);
+  app.use(messagesRouter);
+  app.use(createWebhookRouter(processWebhook));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

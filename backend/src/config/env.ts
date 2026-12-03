@@ -16,7 +16,11 @@ const schema = z.object({
   FRONTEND_URL: z.string().url().default('http://localhost:3000'),
   META_APP_SECRET: z.string().optional(),
   META_WEBHOOK_VERIFY_TOKEN: z.string().optional(),
-  META_GRAPH_API_VERSION: z.string().optional(),
+  // v26.0 existe (lançada em 2026-07-29 segundo o changelog da Meta). Confirme a versão vigente.
+  META_GRAPH_API_VERSION: z
+    .string()
+    .regex(/^v\d+\.\d+$/, 'use o formato v26.0')
+    .default('v26.0'),
 });
 
 export type Env = z.infer<typeof schema>;

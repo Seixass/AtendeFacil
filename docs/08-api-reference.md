@@ -16,5 +16,10 @@ Autenticação por cookies `httpOnly` (`af_access`, `af_refresh`) ou `Authorizat
 | GET | `/users` | Membros da empresa | sessão |
 | POST | `/users` | Cria membro. Body: `name, email, password, role(ADMIN\|AGENT)` | OWNER, ADMIN* |
 | DELETE | `/users/:id` | Remove membership (`:id` = `membershipId`) | OWNER, ADMIN* |
+| GET | `/whatsapp/phone-numbers` | Números da empresa (sem token) | sessão |
+| POST | `/whatsapp/accounts` | Cadastra WABA + número. Body: `wabaId, name, accessToken, phoneNumberId, displayPhone` | OWNER, ADMIN |
+| POST | `/conversations/:id/messages` | Envia texto na conversa. Body: `text`. 422 `WINDOW_CLOSED` fora das 24h; 502 `WHATSAPP_SEND_FAILED` | sessão |
+| GET | `/webhooks/whatsapp` | Verificação da Meta (`hub.*`) | token de verificação |
+| POST | `/webhooks/whatsapp` | Eventos da Meta (assinatura obrigatória) | `X-Hub-Signature-256` |
 
 \* ADMIN só gerencia AGENT. `/auth/register`, `/login` e `/refresh` têm rate limit (30 req/15 min por IP).

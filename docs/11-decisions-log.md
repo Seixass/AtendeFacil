@@ -16,3 +16,7 @@
 | D12 | RLS adiada (avaliada) | Exige role sem BYPASSRLS + transação por requisição; risco e mitigação em `04-multi-tenancy.md` |
 | D13 | Papel lido do banco a cada requisição | Revogação imediata; custo: 1 query indexada |
 | D14 | Cadastro com e-mail existente retorna 409 | Simplicidade no MVP; implica enumeração de e-mails no registro |
+| D15 | Graph API configurável por env, padrão v26.0 | Versão não pôde ser confirmada como a mais recente; troca sem deploy de código |
+| D16 | Webhook processa de forma síncrona antes do 200 | Simplicidade e testabilidade no MVP; fila (BullMQ) quando necessário |
+| D17 | Parser de webhook tolerante (Zod loose) | Campos individuais não confirmados na doc; descarta e loga o que não reconhece |
+| D18 | Fora da janela de 24h o envio é bloqueado (422) | Templates ainda não implementados; evita violar a política da Meta |
