@@ -12,6 +12,7 @@ Plataforma SaaS **multiempresa** de atendimento e automação de conversas pelo 
 - Contatos.
 - Automações por regras (primeira mensagem, palavra-chave, qualquer mensagem → mensagem, opções, encaminhar, encerrar). **Sem IA.**
 - Painel com métricas dos últimos 7 dias; interface responsiva.
+- Relatórios avançados (dono/admin): período livre, tempos de resposta, desempenho por atendente e automação, exportação CSV.
 
 ## Estrutura
 ```
@@ -39,7 +40,7 @@ Segredos necessários no `.env`: `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` (≥ 
 
 ## Testes e verificações
 ```bash
-npm test                 # 101 testes (Vitest + Supertest) contra um PostgreSQL temporário real
+npm test                 # 113 testes (Vitest + Supertest) contra um PostgreSQL temporário real
 npm run typecheck        # backend e frontend
 ```
 Os testes cobrem autenticação, isolamento entre empresas, integridade do banco, webhook, envio, atendimento, automações e métricas. **Não há testes automatizados de frontend**; a interface foi validada manualmente no Chrome.

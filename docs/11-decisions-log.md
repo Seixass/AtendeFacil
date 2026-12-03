@@ -26,4 +26,7 @@
 | D22 | Opções como lista numerada em texto, não botões interativos | Formato de mensagens interativas não verificado na documentação |
 | D23 | Limite de 20 execuções/conversa/hora | Proteção contra abuso e custo |
 | D24 | Contato identificado por telefone **ou** BSUID | A Meta torna o BSUID obrigatório; com nome de usuário o telefone não vem no webhook |
+| D26 | Relatórios restritos a OWNER/ADMIN | Expõem desempenho individual de atendentes |
+| D27 | Relatórios calculados sob demanda por SQL, sem tabelas de agregação | Volume do MVP não justifica pré-agregação; revisar se as consultas ficarem lentas |
+| D28 | Tempo de resposta = 1ª mensagem do cliente → 1ª saída (média e mediana, só conversas respondidas) | Mediana evita distorção por casos extremos; conversas sem resposta ficam fora e aparecem no tamanho da amostra |
 | D25 | Retry da transação de entrada em violação de unicidade | Corrida na criação de contato/conversa não pode descartar mensagem |

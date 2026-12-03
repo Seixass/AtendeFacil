@@ -22,4 +22,13 @@
 - `npm audit`: alerta na CLI do Prisma (dev), não afeta o runtime (D10).
 
 ## Fases futuras (não iniciadas)
-Embedded Signup, onboarding comercial, múltiplos números por empresa, planos e pagamentos, IA, base de conhecimento, relatórios avançados.
+Embedded Signup, onboarding comercial, múltiplos números por empresa, planos e pagamentos, IA, base de conhecimento.
+
+## Relatórios avançados (implementado em 2026-12-03)
+Tela **Relatórios** (`/reports`), restrita a proprietário/administrador: período livre (até 92 dias), volume diário, horários de pico, tempos de 1ª resposta e de encerramento, desempenho por atendente e por automação, exportação CSV.
+
+Limites conhecidos:
+- Mensagens e encerramentos **anteriores** à migration `reporting_fields` não têm autoria nem `closedAt`; ficam fora dessas métricas (sem backfill).
+- Horário de Brasília fixo (UTC-3, sem horário de verão); não há seletor de fuso.
+- Não há tempo "dentro do horário comercial", satisfação do cliente (CSAT) nem filtro por atendente/automação.
+- Consultas calculadas na hora; sem cache nem agregação prévia.
