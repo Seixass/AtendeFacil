@@ -26,13 +26,15 @@ export interface Conversation {
   lastMessageAt: string;
   lastInboundAt: string | null;
   assignedTo: { id: string; name: string } | null;
-  contact: { id: string; waId: string; name: string | null };
+  contact: { id: string; waId: string | null; bsuid: string | null; name: string | null };
   lastMessage?: Message | null;
 }
 
 export interface Contact {
   id: string;
-  waId: string;
+  /** Telefone. Ausente quando o cliente usa nome de usuário no WhatsApp (só BSUID). */
+  waId: string | null;
+  bsuid: string | null;
   name: string | null;
   createdAt: string;
 }

@@ -11,7 +11,14 @@ export function formatWhen(iso: string): string {
   return d.toDateString() === new Date().toDateString() ? time.format(d) : dayTime.format(d);
 }
 
-export const contactLabel = (c: { name: string | null; waId: string }) => c.name || `+${c.waId}`;
+type Identifiable = { name: string | null; waId: string | null; bsuid: string | null };
+
+/** Telefone formatado, ou indicação de que o cliente usa nome de usuário (sem telefone). */
+export const contactPhone = (c: Pick<Identifiable, 'waId'>) =>
+  c.waId ? `+${c.waId}` : 'Usuário com nome de usuário (sem telefone)';
+
+export const contactLabel = (c: Identifiable) =>
+  c.name || (c.waId ? `+${c.waId}` : 'Cliente sem telefone');
 
 export const WINDOW_MS = 24 * 60 * 60 * 1000;
 export const isWindowOpen = (lastInboundAt: string | null) =>

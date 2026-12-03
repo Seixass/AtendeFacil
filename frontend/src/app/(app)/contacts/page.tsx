@@ -72,7 +72,8 @@ export default function ContactsPage() {
             <li key={c.id} className="flex items-center justify-between px-5 py-3 text-sm">
               <span className="font-medium">{c.name ?? 'Sem nome'}</span>
               <span className="text-slate-500">
-                +{c.waId} · desde {formatWhen(c.createdAt)}
+                {c.waId ? `+${c.waId}` : 'sem telefone (nome de usuário)'} · desde{' '}
+                {formatWhen(c.createdAt)}
               </span>
             </li>
           ))}

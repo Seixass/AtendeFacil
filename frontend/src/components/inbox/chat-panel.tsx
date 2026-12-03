@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, ErrorBanner } from '@/components/ui';
 import { ApiError, api, errorMessage, post } from '@/lib/api';
-import { contactLabel, formatWhen, isWindowOpen } from '@/lib/format';
+import { contactLabel, contactPhone, formatWhen, isWindowOpen } from '@/lib/format';
 import type { Conversation, Message } from '@/lib/types';
 import { MESSAGE_STATUS_LABEL, StatusBadge } from './status';
 
@@ -110,7 +110,7 @@ export function ChatPanel({ conversation, refreshKey, currentUserId, onChanged, 
           <div className="min-w-0">
             <h2 className="truncate font-semibold">{contactLabel(conversation.contact)}</h2>
             <p className="text-xs text-slate-500">
-              +{conversation.contact.waId}
+              {contactPhone(conversation.contact)}
               {conversation.assignedTo && ` · Atendente: ${conversation.assignedTo.name}`}
             </p>
           </div>
