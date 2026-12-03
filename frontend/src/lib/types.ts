@@ -98,3 +98,33 @@ export interface DashboardMetrics {
   };
   automations: { executions: { SUCCESS: number; FAILED: number; SKIPPED: number } };
 }
+
+export interface DurationStat {
+  sampleSize: number;
+  averageSeconds: number | null;
+  medianSeconds: number | null;
+}
+
+export interface ReportData {
+  timezone: string;
+  range: { from: string; to: string };
+  summary: {
+    newConversations: number;
+    closedConversations: number;
+    inbound: number;
+    outbound: number;
+    firstResponse: DurationStat;
+    firstHumanResponse: DurationStat;
+    resolution: DurationStat;
+  };
+  series: {
+    day: string;
+    newConversations: number;
+    closedConversations: number;
+    inbound: number;
+    outbound: number;
+  }[];
+  byHour: { hour: number; inbound: number }[];
+  agents: { id: string; name: string; messages: number; conversations: number }[];
+  automations: { id: string; name: string; success: number; failed: number; skipped: number }[];
+}

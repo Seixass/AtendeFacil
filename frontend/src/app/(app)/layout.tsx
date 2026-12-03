@@ -6,11 +6,12 @@ import { useEffect } from 'react';
 import { Button } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 
-const NAV = [
+const NAV: { href: string; label: string; managersOnly?: boolean }[] = [
   { href: '/dashboard', label: 'Painel' },
   { href: '/inbox', label: 'Atendimento' },
   { href: '/automations', label: 'Automações' },
   { href: '/contacts', label: 'Contatos' },
+  { href: '/reports', label: 'Relatórios', managersOnly: true },
   { href: '/settings', label: 'Configurações' },
 ];
 
@@ -33,7 +34,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="flex min-w-0 items-center gap-3 sm:gap-6">
           <span className="hidden text-lg font-bold text-emerald-700 sm:inline">AtendeFácil</span>
           <nav className="flex gap-1 overflow-x-auto" aria-label="Principal">
-            {NAV.map((item) => (
+            {NAV.filter((i) => !i.managersOnly || session.role !== 'AGENT').map((item) => (
               <Link
                 key={item.href}
                 href={item.href}

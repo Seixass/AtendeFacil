@@ -55,6 +55,23 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
+/** Baixa um arquivo autenticado (o cookie httpOnly impede usar um link direto entre origens). */
+export async function download(path: string, fallbackName: string): Promise<void> {
+  let res = await rawFetch(path);
+  if (res.status === 401 && (await refreshSession())) res = await rawFetch(path);
+  if (!res.ok) {
+    const data = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+    throw new ApiError(res.status, 'ERROR', data?.error?.message ?? `Erro ${res.status}`);
+  }
+  const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1];
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name ?? fallbackName;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export const post = <T>(path: string, body?: unknown) =>
   api<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) });
 
