@@ -12,4 +12,4 @@ AtendeFácil é um SaaS multiempresa (multi-tenant) de atendimento via WhatsApp.
 - Respeitar janela de 24h, templates aprovados, consentimento e políticas da Meta.
 
 ## Estado
-Ver `10-development-roadmap.md`.
+Fases 0–6 concluídas (MVP de demonstração). Veja `10-development-roadmap.md` para o status e as pendências conhecidas — em especial, a integração com a Meta ainda não foi validada com credenciais reais.

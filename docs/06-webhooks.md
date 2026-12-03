@@ -20,3 +20,11 @@ Responde `hub.challenge` (text/plain) só se `hub.mode=subscribe` e `hub.verify_
 - Processamento **síncrono** antes do 200 (MVP). Se ficar lento, migrar para fila (BullMQ) — D3.
 - Duas mensagens simultâneas de um contato novo podem criar duas conversas (risco baixo, aceito no MVP).
 - Listener `setInboundListener` já existe como gancho para o motor de automação (FASE 5).
+
+## Exemplo para simular um evento (desenvolvimento)
+```bash
+BODY='{"object":"whatsapp_business_account","entry":[{"id":"W","changes":[{"field":"messages","value":{"metadata":{"phone_number_id":"<ID_DO_NUMERO_CADASTRADO>"},"contacts":[{"wa_id":"5511999990000","profile":{"name":"Cliente"}}],"messages":[{"id":"wamid.TESTE1","from":"5511999990000","timestamp":"'$(date +%s)'","type":"text","text":{"body":"Olá"}}]}}]}]}'
+SIG="sha256=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$META_APP_SECRET" -hex | sed 's/^.* //')"
+curl -H 'Content-Type: application/json' -H "X-Hub-Signature-256: $SIG" -d "$BODY" http://localhost:3001/webhooks/whatsapp
+```
+Este payload segue o formato **indicado na documentação lida**, mas não é uma captura de um evento real da Meta.
