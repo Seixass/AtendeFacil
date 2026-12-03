@@ -1,0 +1,21 @@
+{
+  "name": "atendefacil",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "test": "npm test -w backend",
+    "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

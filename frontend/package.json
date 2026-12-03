@@ -1,0 +1,6 @@
+{
+  "name": "@atendefacil/frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": { "typecheck": "echo 'frontend ainda não configurado'" }
+}
