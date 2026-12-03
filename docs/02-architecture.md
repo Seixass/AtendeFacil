@@ -25,3 +25,6 @@ SSE em `/events` (D4). O barramento é um `EventEmitter` em memória por tenant 
 
 ## Paginação
 Cursor opaco `(data, id)` (`shared/cursor.ts`) — estável mesmo com datas iguais.
+
+## Frontend (FASE 4)
+Rotas: `/login`, `/register`, `/inbox` (lista + chat + ações de encaminhamento, atualizado por SSE), `/contacts`, `/settings` (número WhatsApp e equipe). Sessão por cookies httpOnly; o cliente (`lib/api.ts`) renova a sessão automaticamente em 401 (uma única renovação para requisições simultâneas). Sem testes automatizados de frontend ainda.
