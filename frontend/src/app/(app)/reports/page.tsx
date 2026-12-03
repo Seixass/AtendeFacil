@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Card, ErrorBanner } from '@/components/ui';
+import { Button, Card, EmptyState, ErrorBanner, Skeleton } from '@/components/ui';
+import { t } from '@/lib/i18n';
 import { api, download, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDuration } from '@/lib/format';
@@ -100,9 +101,11 @@ export default function ReportsPage() {
 
   if (!allowed) {
     return (
-      <div className="p-6 text-muted">
-        Relatórios estão disponíveis apenas para proprietários e administradores.
-      </div>
+      <EmptyState
+        icon="lock"
+        title={t.common.noPermission}
+        description="Relatórios estão disponíveis apenas para proprietários e administradores."
+      />
     );
   }
 
@@ -172,8 +175,17 @@ export default function ReportsPage() {
         </form>
       </Card>
 
-      <ErrorBanner message={error} />
-      {!data && !error && <p className="text-muted">Carregando…</p>}
+      <ErrorBanner message={error} onRetry={() => void load()} />
+      {!data && !error && (
+        <div className="space-y-3" aria-busy="true" aria-label="Carregando">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-24" />
+            ))}
+          </div>
+          <Skeleton className="h-48" />
+        </div>
+      )}
 
       {data && s && (
         <>

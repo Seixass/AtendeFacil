@@ -30,3 +30,6 @@
 | D27 | Relatórios calculados sob demanda por SQL, sem tabelas de agregação | Volume do MVP não justifica pré-agregação; revisar se as consultas ficarem lentas |
 | D28 | Tempo de resposta = 1ª mensagem do cliente → 1ª saída (média e mediana, só conversas respondidas) | Mediana evita distorção por casos extremos; conversas sem resposta ficam fora e aparecem no tamanho da amostra |
 | D25 | Retry da transação de entrada em violação de unicidade | Corrida na criação de contato/conversa não pode descartar mensagem |
+| D29 | Tokens CSS + Tailwind `@theme`, tema escuro padrão | Consistência e troca de tema sem reescrever telas |
+| D30 | Uma conexão SSE compartilhada (`RealtimeProvider`) | Banner de reconexão em qualquer tela e sem várias conexões abertas |
+| D31 | Modal/gaveta sobre `<dialog>` nativo | Foco preso, Esc e retorno de foco sem biblioteca |

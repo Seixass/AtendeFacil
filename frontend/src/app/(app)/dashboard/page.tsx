@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Card, ErrorBanner } from '@/components/ui';
+import { Card, ErrorBanner, Skeleton } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import type { DashboardMetrics } from '@/lib/types';
 
@@ -96,8 +96,17 @@ export default function DashboardPage() {
         <h1 className="text-xl font-bold">Painel</h1>
         <p className="text-sm text-muted">Últimos {m?.periodDays ?? 7} dias</p>
       </div>
-      <ErrorBanner message={error} />
-      {!m && !error && <p className="text-muted">Carregando…</p>}
+      <ErrorBanner message={error} onRetry={() => window.location.reload()} />
+      {!m && !error && (
+        <div className="space-y-3" aria-busy="true" aria-label="Carregando">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-24" />
+            ))}
+          </div>
+          <Skeleton className="h-56" />
+        </div>
+      )}
       {m && (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
