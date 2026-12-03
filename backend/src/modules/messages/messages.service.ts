@@ -1,6 +1,7 @@
 import { WhatsAppApiError, sendTextMessage } from '../../integrations/whatsapp/cloud-api';
 import { decryptSecret } from '../../shared/crypto';
 import { AppError, conflict, notFound } from '../../shared/errors';
+import { publishTenantEvent } from '../../shared/events';
 import { logger } from '../../shared/logger';
 import { getPrisma } from '../../shared/prisma';
 
@@ -72,6 +73,11 @@ export async function sendConversationText(input: SendTextInput) {
         },
       }),
     ]);
+    publishTenantEvent(input.tenantId, {
+      type: 'message.created',
+      conversationId: conversation.id,
+      messageId: sent.id,
+    });
     return sent;
   } catch (err) {
     const apiErr = err instanceof WhatsAppApiError ? err : undefined;

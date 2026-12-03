@@ -4,6 +4,7 @@ import type {
   ParsedWebhook,
   StatusUpdate,
 } from '../../integrations/whatsapp/message-parser';
+import { publishTenantEvent } from '../../shared/events';
 import { logger } from '../../shared/logger';
 import { getPrisma } from '../../shared/prisma';
 
@@ -147,12 +148,14 @@ async function processInboundMessage(m: InboundMessage): Promise<Outcome> {
           body: m.text?.body ?? null,
           waMessageId: m.id,
           status: 'RECEIVED',
-          createdAt: when,
         },
       });
+      // lastMessageAt = hora de recebimento (ordenação). lastInboundAt = horário da mensagem na Meta
+      // (base da janela de 24h) e nunca regride: reentrega atrasada não estende a janela.
+      const advance = !conversation.lastInboundAt || when > conversation.lastInboundAt;
       await tx.conversation.update({
         where: { id: conversation.id },
-        data: { lastMessageAt: when, lastInboundAt: when },
+        data: { lastMessageAt: new Date(), ...(advance ? { lastInboundAt: when } : {}) },
       });
       return { tenantId, conversationId: conversation.id, messageId: message.id, isFirstMessage };
     });
@@ -199,6 +202,11 @@ async function processStatus(s: StatusUpdate): Promise<Outcome> {
     }
     await prisma.message.update({ where: { id: message.id }, data: { status: next } });
   }
+  publishTenantEvent(phone.tenantId, {
+    type: 'message.updated',
+    conversationId: message.conversationId,
+    messageId: message.id,
+  });
   return { tenantId: phone.tenantId };
 }
 
@@ -206,6 +214,13 @@ async function processStatus(s: StatusUpdate): Promise<Outcome> {
 export async function processWebhook(parsed: ParsedWebhook): Promise<void> {
   for (const m of parsed.messages) {
     const outcome = await runOnce(`msg:${m.id}`, 'message', m, () => processInboundMessage(m));
+    if (outcome !== 'duplicate' && outcome.inbound) {
+      publishTenantEvent(outcome.inbound.tenantId, {
+        type: 'message.created',
+        conversationId: outcome.inbound.conversationId,
+        messageId: outcome.inbound.messageId,
+      });
+    }
     if (outcome !== 'duplicate' && outcome.inbound && inboundListener) {
       try {
         await inboundListener(outcome.inbound, m);

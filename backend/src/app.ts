@@ -14,6 +14,9 @@ import { createWebhookRouter } from './integrations/whatsapp/webhook';
 import { processWebhook } from './modules/whatsapp/inbound.service';
 import { whatsappRouter } from './modules/whatsapp/whatsapp.routes';
 import { messagesRouter } from './modules/messages/messages.routes';
+import { conversationsRouter } from './modules/conversations/conversations.routes';
+import { contactsRouter } from './modules/contacts/contacts.routes';
+import { eventsRouter } from './modules/events/events.routes';
 
 export function createApp() {
   const env = getEnv();
@@ -39,7 +42,10 @@ export function createApp() {
   app.use(usersRouter);
   app.use(tenantsRouter);
   app.use(whatsappRouter);
+  app.use(conversationsRouter);
   app.use(messagesRouter);
+  app.use(contactsRouter);
+  app.use(eventsRouter);
   app.use(createWebhookRouter(processWebhook));
 
   app.use(notFoundHandler);

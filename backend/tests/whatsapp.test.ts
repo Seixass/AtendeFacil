@@ -1,94 +1,17 @@
-import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createApp } from '../src/app';
-import { computeSignature } from '../src/integrations/whatsapp/signature';
-import { disconnectPrisma, getPrisma } from '../src/shared/prisma';
-
-const app = createApp();
-const SECRET = 'segredo-do-app-de-teste';
-const VERIFY = 'token-de-verificacao-de-teste';
-const PASSWORD = 'senha-segura-123';
-const uniq = () => randomUUID().slice(0, 8);
-const prisma = () => getPrisma();
-
-async function tenantWithPhone(label = 'Empresa') {
-  const agent = request.agent(app);
-  const email = `${label.toLowerCase()}-${uniq()}@exemplo.com`;
-  const reg = await agent
-    .post('/auth/register')
-    .send({ name: 'Dono', email, password: PASSWORD, companyName: `Empresa ${label}` });
-  const pnid = `pn-${uniq()}`;
-  const res = await agent.post('/whatsapp/accounts').send({
-    wabaId: `waba-${uniq()}`,
-    name: 'Conta teste',
-    accessToken: 'EAAG-token-secreto-da-meta',
-    phoneNumberId: pnid,
-    displayPhone: '+1 555 000 0000',
-  });
-  expect(res.status).toBe(201);
-  return { agent, pnid, tenantId: reg.body.tenant.id as string, email };
-}
-
-function inboundPayload(pnid: string, wamid: string, from = '5511999990000', text = 'olá') {
-  return {
-    object: 'whatsapp_business_account',
-    entry: [
-      {
-        id: 'WABA',
-        changes: [
-          {
-            field: 'messages',
-            value: {
-              metadata: { phone_number_id: pnid, display_phone_number: '15550000000' },
-              contacts: [{ wa_id: from, profile: { name: 'Cliente' } }],
-              messages: [
-                {
-                  id: wamid,
-                  from,
-                  timestamp: String(Math.floor(Date.now() / 1000)),
-                  type: 'text',
-                  text: { body: text },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    ],
-  };
-}
-
-function statusPayload(pnid: string, wamid: string, status: string, errors?: unknown[]) {
-  return {
-    object: 'whatsapp_business_account',
-    entry: [
-      {
-        id: 'WABA',
-        changes: [
-          {
-            field: 'messages',
-            value: {
-              metadata: { phone_number_id: pnid },
-              statuses: [
-                { id: wamid, status, recipient_id: '5511999990000', ...(errors ? { errors } : {}) },
-              ],
-            },
-          },
-        ],
-      },
-    ],
-  };
-}
-
-const signed = (payload: unknown, secret = SECRET) => {
-  const raw = JSON.stringify(payload);
-  return request(app)
-    .post('/webhooks/whatsapp')
-    .set('Content-Type', 'application/json')
-    .set('X-Hub-Signature-256', computeSignature(raw, secret))
-    .send(raw);
-};
+import { disconnectPrisma } from '../src/shared/prisma';
+import {
+  PASSWORD,
+  VERIFY,
+  app,
+  inboundPayload,
+  prisma,
+  signed,
+  statusPayload,
+  tenantWithPhone,
+  uniq,
+} from './helpers';
 
 afterAll(async () => {
   await disconnectPrisma();
@@ -211,6 +134,21 @@ describe('webhook POST (recebimento)', () => {
     await signed(inboundPayload(t.pnid, `wamid.${uniq()}`));
     expect(await prisma().conversation.count({ where: { tenantId: t.tenantId } })).toBe(1);
     expect(await prisma().message.count({ where: { tenantId: t.tenantId } })).toBe(2);
+  });
+
+  it('lastInboundAt nunca regride com mensagem antiga reentregue depois', async () => {
+    const t = await tenantWithPhone();
+    await signed(inboundPayload(t.pnid, `wamid.${uniq()}`));
+    const conv = await prisma().conversation.findFirstOrThrow({ where: { tenantId: t.tenantId } });
+
+    const old = inboundPayload(t.pnid, `wamid.${uniq()}`);
+    const oldSeconds = Math.floor(Date.now() / 1000) - 3 * 60 * 60;
+    old.entry[0]!.changes[0]!.value.messages![0]!.timestamp = String(oldSeconds);
+    await signed(old);
+
+    const after = await prisma().conversation.findUniqueOrThrow({ where: { id: conv.id } });
+    expect(after.lastInboundAt!.getTime()).toBe(conv.lastInboundAt!.getTime());
+    expect(after.lastInboundAt!.getTime()).toBeGreaterThan(oldSeconds * 1000);
   });
 
   it('ignora número desconhecido sem criar dados', async () => {

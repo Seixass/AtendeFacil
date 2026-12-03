@@ -19,3 +19,9 @@ Atualizado a cada etapa em `10-development-roadmap.md`.
 - `backend/`: Express 5 + TS (CommonJS), env validado com Zod, pino, handler central de erros, Prisma 7 com adapter `pg`. Endpoint: `GET /health`.
 - `frontend/`: Next.js 16 (App Router) + Tailwind 4; página inicial consulta `/health`.
 - Docker: `docker-compose.yml` (PostgreSQL 17 + perfil `app`) e Dockerfiles — **não validados** (sem Docker no ambiente).
+
+## Tempo real (FASE 4)
+SSE em `/events` (D4). O barramento é um `EventEmitter` em memória por tenant (`shared/events.ts`): funciona com **uma única instância** do backend. Para várias instâncias, trocar por Redis pub/sub. A autenticação é verificada na abertura da conexão (cookie `af_access`, 15 min); o cliente deve reconectar.
+
+## Paginação
+Cursor opaco `(data, id)` (`shared/cursor.ts`) — estável mesmo com datas iguais.

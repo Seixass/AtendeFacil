@@ -19,6 +19,16 @@ Autenticação por cookies `httpOnly` (`af_access`, `af_refresh`) ou `Authorizat
 | GET | `/whatsapp/phone-numbers` | Números da empresa (sem token) | sessão |
 | POST | `/whatsapp/accounts` | Cadastra WABA + número. Body: `wabaId, name, accessToken, phoneNumberId, displayPhone` | OWNER, ADMIN |
 | POST | `/conversations/:id/messages` | Envia texto na conversa. Body: `text`. 422 `WINDOW_CLOSED` fora das 24h; 502 `WHATSAPP_SEND_FAILED` | sessão |
+| GET | `/conversations` | Lista (mais recentes primeiro). Query: `status`, `limit`(≤100), `cursor`. Resposta: `conversations[]` (com `contact`, `assignedTo`, `lastMessage`) e `nextCursor` | sessão |
+| GET | `/conversations/:id` | Detalhe | sessão |
+| GET | `/conversations/:id/messages` | Histórico em ordem cronológica. Query: `limit`(≤100), `cursor` (mensagens mais antigas) | sessão |
+| POST | `/conversations/:id/assign` | Assume a conversa (`WITH_AGENT`). Body opcional `{userId}`; AGENT só para si | sessão |
+| POST | `/conversations/:id/release` | Devolve ao automático (`BOT`) | sessão |
+| POST | `/conversations/:id/close` | Encerra. Nova mensagem do cliente abre outra conversa | sessão |
+| GET | `/contacts` | Query: `search` (nome ou telefone), `limit` | sessão |
+| POST | `/contacts` | Body: `waId` (8–15 dígitos, normalizado), `name?` | sessão |
+| GET/PATCH | `/contacts/:id` | Consulta / renomeia | sessão |
+| GET | `/events` | Server-Sent Events da empresa: `message.created`, `message.updated`, `conversation.updated` | sessão |
 | GET | `/webhooks/whatsapp` | Verificação da Meta (`hub.*`) | token de verificação |
 | POST | `/webhooks/whatsapp` | Eventos da Meta (assinatura obrigatória) | `X-Hub-Signature-256` |
 

@@ -20,3 +20,5 @@
 | D16 | Webhook processa de forma síncrona antes do 200 | Simplicidade e testabilidade no MVP; fila (BullMQ) quando necessário |
 | D17 | Parser de webhook tolerante (Zod loose) | Campos individuais não confirmados na doc; descarta e loga o que não reconhece |
 | D18 | Fora da janela de 24h o envio é bloqueado (422) | Templates ainda não implementados; evita violar a política da Meta |
+| D19 | Ordenação por hora de recebimento; `lastInboundAt` monotônico | Timestamp da Meta tem precisão de segundos; evita empates e extensão indevida da janela por reentregas |
+| D20 | Paginação por cursor composto (data, id) | `lt` simples perde itens com datas iguais (bug encontrado em teste) |
