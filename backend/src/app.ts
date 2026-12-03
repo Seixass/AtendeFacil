@@ -11,16 +11,20 @@ import { authRouter } from './modules/auth/auth.routes';
 import { usersRouter } from './modules/users/users.routes';
 import { tenantsRouter } from './modules/tenants/tenants.routes';
 import { createWebhookRouter } from './integrations/whatsapp/webhook';
-import { processWebhook } from './modules/whatsapp/inbound.service';
+import { processWebhook, setInboundListener } from './modules/whatsapp/inbound.service';
 import { whatsappRouter } from './modules/whatsapp/whatsapp.routes';
 import { messagesRouter } from './modules/messages/messages.routes';
 import { conversationsRouter } from './modules/conversations/conversations.routes';
 import { contactsRouter } from './modules/contacts/contacts.routes';
 import { eventsRouter } from './modules/events/events.routes';
+import { automationsRouter } from './modules/automations/automations.routes';
+import { handleInboundMessage } from './modules/automations/automation.engine';
 
 export function createApp() {
   const env = getEnv();
   const app = express();
+  // Motor de automação reage às mensagens recebidas.
+  setInboundListener(handleInboundMessage);
 
   app.disable('x-powered-by');
   app.use(helmet());
@@ -46,6 +50,7 @@ export function createApp() {
   app.use(messagesRouter);
   app.use(contactsRouter);
   app.use(eventsRouter);
+  app.use(automationsRouter);
   app.use(createWebhookRouter(processWebhook));
 
   app.use(notFoundHandler);

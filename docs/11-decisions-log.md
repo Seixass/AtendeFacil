@@ -22,3 +22,6 @@
 | D18 | Fora da janela de 24h o envio é bloqueado (422) | Templates ainda não implementados; evita violar a política da Meta |
 | D19 | Ordenação por hora de recebimento; `lastInboundAt` monotônico | Timestamp da Meta tem precisão de segundos; evita empates e extensão indevida da janela por reentregas |
 | D20 | Paginação por cursor composto (data, id) | `lt` simples perde itens com datas iguais (bug encontrado em teste) |
+| D21 | Uma automação por mensagem (primeira por prioridade) | Previsível e simples; evita respostas duplicadas |
+| D22 | Opções como lista numerada em texto, não botões interativos | Formato de mensagens interativas não verificado na documentação |
+| D23 | Limite de 20 execuções/conversa/hora | Proteção contra abuso e custo |

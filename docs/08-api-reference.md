@@ -29,6 +29,12 @@ Autenticação por cookies `httpOnly` (`af_access`, `af_refresh`) ou `Authorizat
 | POST | `/contacts` | Body: `waId` (8–15 dígitos, normalizado), `name?` | sessão |
 | GET/PATCH | `/contacts/:id` | Consulta / renomeia | sessão |
 | GET | `/events` | Server-Sent Events da empresa: `message.created`, `message.updated`, `conversation.updated` | sessão |
+| GET | `/automations` | Lista da empresa (por prioridade) | sessão |
+| POST | `/automations` | Body: `name, trigger, triggerValue?, priority?, isActive?, actions[]` | OWNER, ADMIN |
+| GET | `/automations/:id` | Detalhe | sessão |
+| PATCH | `/automations/:id` | Atualiza (ao mudar gatilho, reenviar `trigger` e `triggerValue`) | OWNER, ADMIN |
+| DELETE | `/automations/:id` | Remove | OWNER, ADMIN |
+| GET | `/automations/executions` | Últimas 50 execuções | sessão |
 | GET | `/webhooks/whatsapp` | Verificação da Meta (`hub.*`) | token de verificação |
 | POST | `/webhooks/whatsapp` | Eventos da Meta (assinatura obrigatória) | `X-Hub-Signature-256` |
 
