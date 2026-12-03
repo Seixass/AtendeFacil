@@ -14,3 +14,8 @@ Ver `11-decisions-log.md`.
 
 ## Estado real
 Atualizado a cada etapa em `10-development-roadmap.md`.
+
+## Estado real (FASE 1)
+- `backend/`: Express 5 + TS (CommonJS), env validado com Zod, pino, handler central de erros, Prisma 7 com adapter `pg`. Endpoint: `GET /health`.
+- `frontend/`: Next.js 16 (App Router) + Tailwind 4; página inicial consulta `/health`.
+- Docker: `docker-compose.yml` (PostgreSQL 17 + perfil `app`) e Dockerfiles — **não validados** (sem Docker no ambiente).

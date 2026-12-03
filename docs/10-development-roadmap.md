@@ -3,7 +3,7 @@
 | Fase | Status |
 |---|---|
 | 0 — Auditoria e planejamento | concluída |
-| 1 — Fundação | em andamento (monorepo, backend e banco prontos; frontend e Docker pendentes) |
+| 1 — Fundação | concluída (Docker não validado: ambiente sem Docker) |
 | 2 — Auth e multi-tenancy | pendente |
 | 3 — WhatsApp Cloud API | pendente |
 | 4 — Atendimento | pendente |

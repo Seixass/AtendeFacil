@@ -20,3 +20,12 @@ npm install
 ```
 
 Veja `docs/` para arquitetura, segurança e fluxo de Git.
+
+## Desenvolvimento local
+
+```bash
+npm run db:dev -w backend      # PostgreSQL embarcado (sem Docker); ou: docker compose up -d postgres
+npm run dev:backend            # http://localhost:3001
+npm run dev:frontend           # http://localhost:3000
+npm test                       # testes do backend (sobem Postgres temporário próprio)
+```

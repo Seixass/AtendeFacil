@@ -10,3 +10,5 @@ coverage/
 .pgdata/
 backend/src/generated/
 .claude/
+next-env.d.ts
+*.tsbuildinfo

@@ -1,7 +1,7 @@
 # 08 — Referência da API
 
-Endpoints implementados serão listados aqui.
+Formato de erro: `{ "error": { "code", "message", "details?" } }`.
 
 | Método | Rota | Descrição | Auth |
 |---|---|---|---|
-| — | — | nenhum ainda | — |
+| GET | `/health` | Status do serviço | pública |
