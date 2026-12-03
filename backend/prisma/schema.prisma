@@ -1,0 +1,283 @@
+// AtendeFácil — modelo de dados inicial (multi-tenant).
+// Integridade entre tenants: tabelas filhas referenciam o pai por FK composta (id, tenantId),
+// impedindo no banco que, por exemplo, uma Message de um tenant aponte para uma Conversation de outro.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  AGENT
+}
+
+enum ConversationStatus {
+  BOT
+  WAITING_AGENT
+  WITH_AGENT
+  CLOSED
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum MessageSender {
+  CONTACT
+  AGENT
+  AUTOMATION
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  AUDIO
+  VIDEO
+  DOCUMENT
+  INTERACTIVE
+  TEMPLATE
+  OTHER
+}
+
+enum MessageStatus {
+  RECEIVED
+  QUEUED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+enum AutomationTrigger {
+  FIRST_MESSAGE
+  KEYWORD
+  ANY_MESSAGE
+}
+
+enum ExecutionStatus {
+  SUCCESS
+  FAILED
+  SKIPPED
+}
+
+enum WebhookEventStatus {
+  RECEIVED
+  PROCESSED
+  IGNORED
+  FAILED
+}
+
+model Tenant {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships          Membership[]
+  whatsappAccounts     WhatsAppAccount[]
+  phoneNumbers         PhoneNumber[]
+  contacts             Contact[]
+  conversations        Conversation[]
+  messages             Message[]
+  automations          Automation[]
+  automationExecutions AutomationExecution[]
+  webhookEvents        WebhookEvent[]
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships           Membership[]
+  assignedConversations Conversation[]
+}
+
+model Membership {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  tenantId  String   @db.Uuid
+  role      Role     @default(AGENT)
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tenantId])
+  @@unique([userId, tenantId, id])
+  @@index([tenantId])
+}
+
+model WhatsAppAccount {
+  id                String   @id @default(uuid()) @db.Uuid
+  tenantId          String   @db.Uuid
+  /// ID da WhatsApp Business Account na Meta
+  wabaId            String   @unique
+  name              String
+  /// Token da Meta criptografado (AES-256-GCM). Nunca em texto puro.
+  accessTokenCipher String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  phoneNumbers PhoneNumber[]
+
+  @@unique([id, tenantId])
+  @@index([tenantId])
+}
+
+model PhoneNumber {
+  id                String   @id @default(uuid()) @db.Uuid
+  tenantId          String   @db.Uuid
+  whatsappAccountId String   @db.Uuid
+  /// "phone_number_id" da Meta. Globalmente único: é a chave para descobrir o tenant no webhook.
+  metaPhoneNumberId String   @unique
+  displayPhone      String
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  whatsappAccount WhatsAppAccount @relation(fields: [whatsappAccountId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  conversations   Conversation[]
+
+  @@unique([id, tenantId])
+  @@index([tenantId])
+  @@index([whatsappAccountId])
+}
+
+model Contact {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  /// wa_id do WhatsApp (telefone normalizado, só dígitos)
+  waId      String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  conversations Conversation[]
+
+  @@unique([tenantId, waId])
+  @@unique([id, tenantId])
+}
+
+model Conversation {
+  id            String             @id @default(uuid()) @db.Uuid
+  tenantId      String             @db.Uuid
+  contactId     String             @db.Uuid
+  phoneNumberId String             @db.Uuid
+  status        ConversationStatus @default(BOT)
+  assignedToId  String?            @db.Uuid
+  lastMessageAt DateTime           @default(now())
+  /// Última mensagem recebida do contato: base da janela de atendimento de 24h
+  lastInboundAt DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  tenant      Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contact     Contact               @relation(fields: [contactId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  phoneNumber PhoneNumber           @relation(fields: [phoneNumberId, tenantId], references: [id, tenantId], onDelete: Restrict)
+  assignedTo  User?                 @relation(fields: [assignedToId], references: [id], onDelete: SetNull)
+  messages    Message[]
+  executions  AutomationExecution[]
+
+  @@unique([id, tenantId])
+  @@index([tenantId, status, lastMessageAt])
+  @@index([contactId])
+}
+
+model Message {
+  id             String           @id @default(uuid()) @db.Uuid
+  tenantId       String           @db.Uuid
+  conversationId String           @db.Uuid
+  direction      MessageDirection
+  sender         MessageSender
+  type           MessageType      @default(TEXT)
+  body           String?
+  /// ID da mensagem na Meta (wamid). Único: previne duplicidade de processamento.
+  waMessageId    String?          @unique
+  status         MessageStatus
+  errorCode      String?
+  errorMessage   String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@unique([id, tenantId])
+  @@index([conversationId, createdAt])
+  @@index([tenantId, createdAt])
+}
+
+model Automation {
+  id           String            @id @default(uuid()) @db.Uuid
+  tenantId     String            @db.Uuid
+  name         String
+  isActive     Boolean           @default(true)
+  trigger      AutomationTrigger
+  /// Palavras-chave (para KEYWORD), separadas por vírgula
+  triggerValue String?
+  /// Menor número = maior prioridade
+  priority     Int               @default(100)
+  /// Lista de ações (validada por Zod na aplicação)
+  actions      Json
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  tenant     Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  executions AutomationExecution[]
+
+  @@unique([id, tenantId])
+  @@index([tenantId, isActive, priority])
+}
+
+model AutomationExecution {
+  id             String          @id @default(uuid()) @db.Uuid
+  tenantId       String          @db.Uuid
+  automationId   String          @db.Uuid
+  conversationId String          @db.Uuid
+  status         ExecutionStatus
+  error          String?
+  createdAt      DateTime        @default(now())
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  automation   Automation   @relation(fields: [automationId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([automationId])
+  @@index([conversationId])
+}
+
+model WebhookEvent {
+  id             String             @id @default(uuid()) @db.Uuid
+  /// Nulo até o tenant ser identificado pelo phone_number_id
+  tenantId       String?            @db.Uuid
+  /// Chave de idempotência (ex.: wamid + tipo do evento)
+  idempotencyKey String             @unique
+  eventType      String
+  payload        Json
+  status         WebhookEventStatus @default(RECEIVED)
+  error          String?
+  receivedAt     DateTime           @default(now())
+  processedAt    DateTime?
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  @@index([status, receivedAt])
+  @@index([tenantId])
+}

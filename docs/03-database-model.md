@@ -1,5 +1,32 @@
 # 03 — Modelo de dados
 
-Entidades planejadas: Tenant, User, Membership, WhatsAppAccount, PhoneNumber, Contact, Conversation, Message, Automation, AutomationExecution, WebhookEvent.
+PostgreSQL + Prisma 7 (`backend/prisma/schema.prisma`). Migration inicial: `20261203000000_init`.
 
-> Ainda não implementado. Será documentado em detalhe após a migration inicial.
+## Entidades (implementadas)
+| Entidade | Papel |
+|---|---|
+| Tenant | Empresa |
+| User | Usuário global (e-mail único, `passwordHash`) |
+| Membership | Vínculo User↔Tenant com `Role` (OWNER/ADMIN/AGENT) |
+| WhatsAppAccount | WABA do tenant; token da Meta em `accessTokenCipher` (criptografado) |
+| PhoneNumber | Número do tenant; `metaPhoneNumberId` é **globalmente único** (chave para achar o tenant no webhook) |
+| Contact | Cliente final; único por `(tenantId, waId)` |
+| Conversation | Atendimento; status BOT / WAITING_AGENT / WITH_AGENT / CLOSED; `lastInboundAt` = base da janela de 24h |
+| Message | Mensagem; `waMessageId` único (idempotência) |
+| Automation | Regra por tenant (gatilho + ações em JSON) |
+| AutomationExecution | Registro de execução |
+| WebhookEvent | Evento bruto da Meta; `idempotencyKey` único |
+
+## Integridade entre tenants
+Tabelas filhas usam **FK composta `(pai_id, tenantId)`** para o pai (que tem `@@unique([id, tenantId])`). O banco rejeita, por exemplo, uma `Message` de um tenant apontando para `Conversation` de outro. Verificado em `backend/tests/database.test.ts` contra PostgreSQL real.
+
+## Exclusão
+Excluir um Tenant remove seus dados em cascata (testado). `PhoneNumber` com conversas usa `Restrict`.
+
+## Pendente
+- Row Level Security (FASE 2).
+- Tabela de refresh tokens (FASE 2).
+- Índice parcial "uma conversa aberta por contato/número" (a avaliar na FASE 3/4).
+
+## Ambiente de desenvolvimento
+Sem Docker: `npm run db:dev -w backend` sobe um PostgreSQL embarcado (dados em `.pgdata/`). Os testes sobem um Postgres temporário próprio (porta 54329).

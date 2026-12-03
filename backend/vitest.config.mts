@@ -4,10 +4,13 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    globalSetup: ['tests/global-setup.ts'],
+    testTimeout: 30000,
+    hookTimeout: 120000,
     fileParallelism: false,
     env: {
       NODE_ENV: 'test',
-      DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+      DATABASE_URL: 'postgresql://atendefacil:atendefacil@localhost:54329/atendefacil_test',
       JWT_ACCESS_SECRET: 'test-access-secret-with-at-least-32-chars!!',
       JWT_REFRESH_SECRET: 'test-refresh-secret-with-at-least-32-chars!',
     },
