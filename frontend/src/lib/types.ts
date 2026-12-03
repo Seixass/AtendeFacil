@@ -25,6 +25,7 @@ export interface Conversation {
   status: ConversationStatus;
   lastMessageAt: string;
   lastInboundAt: string | null;
+  createdAt: string;
   assignedTo: { id: string; name: string } | null;
   contact: { id: string; waId: string | null; bsuid: string | null; name: string | null };
   lastMessage?: Message | null;

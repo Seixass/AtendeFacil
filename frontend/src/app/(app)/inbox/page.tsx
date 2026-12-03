@@ -1,110 +1,143 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChatPanel } from '@/components/inbox/chat-panel';
+import { useCallback, useEffect, useState } from 'react';
+import { ChatPanel, type ChatActions } from '@/components/inbox/chat-panel';
+import { ContactDetails } from '@/components/inbox/contact-details';
 import { ConversationList } from '@/components/inbox/conversation-list';
-import { API_URL, api, errorMessage } from '@/lib/api';
+import { Drawer, EmptyState, useToast } from '@/components/ui';
+import { errorMessage, post } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import type { Conversation, ConversationStatus } from '@/lib/types';
-
-interface ListPage {
-  conversations: Conversation[];
-  nextCursor: string | null;
-}
+import { useConversations } from '@/lib/hooks/use-conversations';
+import { useSeen } from '@/lib/hooks/use-seen';
+import type { ListTab, OwnerFilter } from '@/lib/inbox-filter';
+import { t } from '@/lib/i18n';
+import type { ConversationStatus } from '@/lib/types';
 
 export default function InboxPage() {
   const { session } = useAuth();
-  const [filter, setFilter] = useState<ConversationStatus | 'ALL'>('ALL');
-  const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const toast = useToast();
+  const [status, setStatus] = useState<ConversationStatus | 'ALL'>('ALL');
+  const [owner, setOwner] = useState<OwnerFilter>('ALL');
+  const [tab, setTab] = useState<ListTab>('ALL');
+  const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const selectedRef = useRef<string | null>(null);
-  selectedRef.current = selectedId;
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
-  const reload = useCallback(async () => {
-    try {
-      const qs = new URLSearchParams({ limit: '30' });
-      if (filter !== 'ALL') qs.set('status', filter);
-      const page = await api<ListPage>(`/conversations?${qs}`);
-      setConversations(page.conversations);
-      setNextCursor(page.nextCursor);
-      setError(null);
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-  }, [filter]);
+  const { items, loading, error, hasMore, loadMore, reload, patch } = useConversations(status);
+  const { markSeen, isUnread } = useSeen(session?.tenant.id ?? '');
 
+  const selected = items.find((c) => c.id === selectedId) ?? null;
+
+  const select = useCallback(
+    (id: string) => {
+      setSelectedId(id);
+      const c = items.find((x) => x.id === id);
+      if (c) markSeen(id, c.lastMessageAt);
+    },
+    [items, markSeen],
+  );
+
+  // Conversa aberta nunca fica "nova": marca como vista a cada atualização dela.
+  const selectedStamp = selected?.lastMessageAt;
   useEffect(() => {
-    setLoading(true);
-    void reload();
-  }, [reload]);
+    if (selectedId && selectedStamp) markSeen(selectedId, selectedStamp);
+  }, [selectedId, selectedStamp, markSeen]);
 
-  // Tempo real (SSE): recarrega a lista e, se for a conversa aberta, o histórico.
-  useEffect(() => {
-    const source = new EventSource(`${API_URL}/events`, { withCredentials: true });
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const onEvent = (ev: MessageEvent<string>) => {
-      const data = JSON.parse(ev.data) as { conversationId: string };
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        void reload();
-        if (data.conversationId === selectedRef.current) setRefreshKey((k) => k + 1);
-      }, 150);
-    };
-    for (const type of ['message.created', 'message.updated', 'conversation.updated']) {
-      source.addEventListener(type, onEvent as EventListener);
-    }
-    return () => {
-      clearTimeout(timer);
-      source.close();
-    };
-  }, [reload]);
+  /** Atualização otimista com desfazer se o servidor recusar. */
+  const act = useCallback(
+    (
+      id: string,
+      change: Parameters<typeof patch>[1],
+      call: () => Promise<unknown>,
+      okMessage: string,
+    ): Promise<void> => {
+      const undo = patch(id, change);
+      return call().then(
+        () => {
+          toast.success(okMessage);
+          void reload();
+        },
+        (err: unknown) => {
+          undo();
+          toast.error(errorMessage(err));
+        },
+      );
+    },
+    [patch, reload, toast],
+  );
 
-  async function loadMore() {
-    if (!nextCursor) return;
-    const qs = new URLSearchParams({ limit: '30', cursor: nextCursor });
-    if (filter !== 'ALL') qs.set('status', filter);
-    try {
-      const page = await api<ListPage>(`/conversations?${qs}`);
-      setConversations((c) => [...c, ...page.conversations]);
-      setNextCursor(page.nextCursor);
-    } catch (err) {
-      setError(errorMessage(err));
-    }
-  }
+  if (!session) return null;
 
-  const selected = conversations.find((c) => c.id === selectedId) ?? null;
+  const actionsFor = (id: string): ChatActions => ({
+    claim: () =>
+      act(
+        id,
+        { status: 'WITH_AGENT', assignedTo: { id: session.user.id, name: session.user.name } },
+        () => post(`/conversations/${id}/assign`, {}),
+        t.inbox.claimedOk,
+      ),
+    release: () =>
+      act(
+        id,
+        { status: 'BOT', assignedTo: null },
+        () => post(`/conversations/${id}/release`),
+        t.inbox.releasedOk,
+      ),
+    close: () =>
+      act(
+        id,
+        { status: 'CLOSED', assignedTo: null },
+        () => post(`/conversations/${id}/close`),
+        t.inbox.closedOk,
+      ),
+  });
 
   return (
     <div className="flex h-full">
       <ConversationList
-        conversations={conversations}
+        conversations={items}
         selectedId={selectedId}
-        filter={filter}
-        hasMore={nextCursor !== null}
+        status={status}
+        owner={owner}
+        tab={tab}
+        search={search}
+        currentUserId={session.user.id}
+        isUnread={isUnread}
+        hasMore={hasMore}
         loading={loading}
+        error={error}
         hideOnMobile={selected !== null}
-        onFilter={setFilter}
-        onSelect={setSelectedId}
-        onLoadMore={loadMore}
+        onStatus={setStatus}
+        onOwner={setOwner}
+        onTab={setTab}
+        onSearch={setSearch}
+        onSelect={select}
+        onLoadMore={() => void loadMore()}
+        onRetry={() => void reload()}
       />
-      {selected && session ? (
-        <ChatPanel
-          key={selected.id}
-          conversation={selected}
-          refreshKey={refreshKey}
-          currentUserId={session.user.id}
-          onChanged={reload}
-          onBack={() => setSelectedId(null)}
-        />
+      {selected ? (
+        <>
+          <ChatPanel
+            key={selected.id}
+            conversation={selected}
+            currentUserId={session.user.id}
+            actions={actionsFor(selected.id)}
+            onBack={() => setSelectedId(null)}
+            onOpenDetails={() => setDetailsOpen(true)}
+          />
+          <aside
+            aria-label={t.inbox.details}
+            className="hidden w-72 shrink-0 overflow-y-auto border-l border-line bg-surface/60 p-4 xl:block"
+          >
+            <ContactDetails conversation={selected} />
+          </aside>
+          <Drawer open={detailsOpen} onClose={() => setDetailsOpen(false)} title={t.inbox.details}>
+            <ContactDetails conversation={selected} />
+          </Drawer>
+        </>
       ) : (
-        <div className="hidden flex-1 place-items-center text-slate-500 md:grid">
-          {error ?? 'Selecione uma conversa para começar o atendimento.'}
+        <div className="hidden flex-1 place-items-center md:grid">
+          <EmptyState icon="chat" title={t.inbox.select} />
         </div>
       )}
     </div>
