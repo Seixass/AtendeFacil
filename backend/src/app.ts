@@ -7,6 +7,9 @@ import { getEnv } from './config/env';
 import { logger } from './shared/logger';
 import { errorHandler, notFoundHandler } from './shared/error-handler';
 import { healthRouter } from './modules/health/health.routes';
+import { authRouter } from './modules/auth/auth.routes';
+import { usersRouter } from './modules/users/users.routes';
+import { tenantsRouter } from './modules/tenants/tenants.routes';
 
 export function createApp() {
   const env = getEnv();
@@ -20,6 +23,9 @@ export function createApp() {
   app.use(cookieParser());
 
   app.use(healthRouter);
+  app.use(authRouter);
+  app.use(usersRouter);
+  app.use(tenantsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

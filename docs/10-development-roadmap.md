@@ -4,7 +4,7 @@
 |---|---|
 | 0 — Auditoria e planejamento | concluída |
 | 1 — Fundação | concluída (Docker não validado: ambiente sem Docker) |
-| 2 — Auth e multi-tenancy | pendente |
+| 2 — Auth e multi-tenancy | concluída (RLS adiada — D12) |
 | 3 — WhatsApp Cloud API | pendente |
 | 4 — Atendimento | pendente |
 | 5 — Automações | pendente |
