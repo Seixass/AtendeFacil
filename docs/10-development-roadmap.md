@@ -11,7 +11,7 @@
 | 6 — Finalização da demo | concluída: painel de métricas, interface responsiva (validada no Chrome a 568 px e desktop), páginas de erro, 86 testes, documentação. **Pendências conhecidas abaixo** |
 
 ## Pendências conhecidas (honestas)
-- **Meta real não validada:** webhook, envio e formatos de payload só testados offline (`05`).
+- **Meta real não validada:** formatos conferidos nas páginas oficiais e testados offline com os exemplos da doc, mas nenhuma chamada real foi feita (`05`).
 - **Docker não validado:** `docker-compose.yml` e Dockerfiles escritos sem Docker disponível.
 - **RLS do PostgreSQL adiada** (D12) — pré-requisito antes de produção comercial.
 - **Templates de mensagem** (fora da janela de 24h): não implementados.

@@ -10,7 +10,7 @@ PostgreSQL + Prisma 7 (`backend/prisma/schema.prisma`). Migration inicial: `2026
 | Membership | Vínculo User↔Tenant com `Role` (OWNER/ADMIN/AGENT) |
 | WhatsAppAccount | WABA do tenant; token da Meta em `accessTokenCipher` (criptografado) |
 | PhoneNumber | Número do tenant; `metaPhoneNumberId` é **globalmente único** (chave para achar o tenant no webhook) |
-| Contact | Cliente final; único por `(tenantId, waId)` |
+| Contact | Cliente final. `waId` (telefone) **ou** `bsuid` (ID no escopo da empresa, para quem usa nome de usuário); ao menos um é obrigatório (CHECK). Único por `(tenantId, waId)` e por `(tenantId, bsuid)` |
 | Conversation | Atendimento; status BOT / WAITING_AGENT / WITH_AGENT / CLOSED; `lastInboundAt` = base da janela de 24h |
 | Message | Mensagem; `waMessageId` único (idempotência) |
 | Automation | Regra por tenant (gatilho + ações em JSON) |

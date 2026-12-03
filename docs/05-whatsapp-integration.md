@@ -12,22 +12,30 @@ Somente API oficial (Graph API). Código em `backend/src/integrations/whatsapp/`
 | Envio com janela de 24h | `modules/messages/messages.service.ts` |
 | Processamento de entrada/status | `modules/whatsapp/inbound.service.ts` |
 
-Versão da Graph API: `META_GRAPH_API_VERSION` (padrão `v26.0`).
+Versão da Graph API: `META_GRAPH_API_VERSION` (padrão `v26.0`, a mais recente da lista oficial).
 
-## Verificação contra a documentação oficial — LIMITAÇÕES
-Na consulta feita nesta etapa, a leitura direta das páginas da Meta foi parcial (a página de referência de `messages` abriu; as de webhook foram bloqueadas por política de rede). Resultado:
+## Verificação contra a documentação oficial
+Páginas oficiais da Meta lidas em 2026-12-03 (abertas no Chrome do desenvolvedor):
 
-**Confirmado:** endpoint `POST /{Version}/{Phone-Number-ID}/messages`; cabeçalho `Authorization: Bearer`; campos base `messaging_product`, `recipient_type`, `to`, `type`; resposta com `contacts[]` e `messages[].id`; estrutura de webhook `entry[].changes[].value.{metadata,contacts,messages,statuses}`; `phone_number_id` em `metadata`; assinatura `sha256=<hex>`; Graph API v26.0 existe (lançada em 2026-07-29).
+| Página | Verificado |
+|---|---|
+| `webhooks/reference/messages/text` | Formato do webhook de mensagem recebida (`entry[].changes[].value`, `metadata.phone_number_id`, `messages[].from/id/timestamp/type/text.body`, `contacts[].profile.name/wa_id`); campos extras `context` e `referral` |
+| `webhooks/reference/messages/status` | Status `sent`, `delivered`, `read`, `failed`, `played`; `errors[]` com `code` (inteiro), `title`, `message`, `error_data.details`, `href`; `recipient_id` pode faltar |
+| `webhooks/create-webhook-endpoint` | Handshake GET (`hub.mode/challenge/verify_token`), HMAC-SHA256 em `X-Hub-Signature-256`, resposta 200, reentrega por até 7 dias (deduplicação é do servidor), lotes de até 1000 itens, TLS válido obrigatório |
+| `messages/text-messages` | Corpo de envio (`messaging_product`, `recipient_type`, `to`, `type`, `text.body` ≤ 4096, `preview_url` opcional) e resposta (`contacts[]`, `messages[].id`); envio a BSUID com `recipient` no lugar de `to` |
+| `messages/send-messages` | Janela de atendimento de 24h: abre com mensagem **ou ligação** do usuário e reinicia a cada novo contato; fora dela só template; só enviar a quem aceitou receber |
+| `business-scoped-user-ids` | **BSUID obrigatório**: com nome de usuário, `from`/`wa_id` são omitidos e o telefone só aparece se houve interação nos últimos 30 dias |
+| `docs/graph-api/changelog/versions` | Última versão da Graph API: **v26.0** (2026-07-29). O `v27.0` visto num exemplo de página **não** consta na lista oficial |
 
-**NÃO confirmado (implementado de forma defensiva — conferir com o número de teste real):**
-1. Corpo `text: { body }` do envio e uso de `preview_url`.
-2. Formato exato do erro da API (`error.message`, `error.code`) — lido de forma tolerante.
-3. Campos exatos de mensagem recebida (`id`, `from`, `timestamp`, `type`, `text.body`) e de status (`id`, `status`, `recipient_id`, `errors[]`) — parser tolerante; itens fora do formato são descartados e logados.
-4. Regra da janela de 24h: implementada como "24h após a última mensagem recebida do contato" (conhecimento geral, não lido na doc nesta etapa). Fora da janela só seria possível enviar **template aprovado — não implementado**.
-5. Se existe versão da Graph API mais nova que v26.0 (há indício de uma versão de 2026-11-04 sem número lido).
-6. Docs da Meta sugerem validar a assinatura sobre o payload; guias de terceiros indicam o corpo bruto. Usamos o corpo bruto; **confirmar com uma entrega real**.
+### Correção feita a partir dessa leitura
+Contatos agora podem existir **só com BSUID** (`Contact.bsuid`, `waId` opcional, CHECK de ao menos um identificador). O webhook usa `from`/`from_user_id`, completa o telefone quando ele aparecer depois e responde com `recipient` quando não há telefone. Antes, essas mensagens eram descartadas.
 
-**Testes:** todos offline — payloads assinados com HMAC calculado localmente e `fetch` simulado. Nenhuma chamada real à Meta foi feita (sem credenciais).
+### Ainda NÃO verificado
+1. **Nenhuma chamada real** foi feita à Meta (sem credenciais): toda validação é offline, com fixtures copiadas dos exemplos oficiais.
+2. A assinatura é calculada sobre o **corpo bruto** (a doc diz "carga JSON"); é o comportamento padrão, mas só uma entrega real confirma.
+3. Webhooks de outros tipos de mensagem (imagem, áudio, interativa, reação, sistema) não foram lidos: são gravados com tipo e sem texto.
+4. Mensagens interativas (botões de resposta, listas) **existem** como mensagens de serviço, mas não foram implementadas; as opções das automações seguem como lista numerada em texto.
+5. Preços/cobrança (`pricing`) e qualidade do número: lidos de relance, não usados.
 
 ## Não implementado
 Envio de templates, mídia, mensagens interativas, Embedded Signup, múltiplos números por onboarding automatizado.

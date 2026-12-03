@@ -25,3 +25,5 @@
 | D21 | Uma automação por mensagem (primeira por prioridade) | Previsível e simples; evita respostas duplicadas |
 | D22 | Opções como lista numerada em texto, não botões interativos | Formato de mensagens interativas não verificado na documentação |
 | D23 | Limite de 20 execuções/conversa/hora | Proteção contra abuso e custo |
+| D24 | Contato identificado por telefone **ou** BSUID | A Meta torna o BSUID obrigatório; com nome de usuário o telefone não vem no webhook |
+| D25 | Retry da transação de entrada em violação de unicidade | Corrida na criação de contato/conversa não pode descartar mensagem |

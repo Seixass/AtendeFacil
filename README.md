@@ -2,7 +2,7 @@
 
 Plataforma SaaS **multiempresa** de atendimento e automação de conversas pelo WhatsApp, usando exclusivamente a **WhatsApp Cloud API oficial** da Meta. Cada empresa tem usuários, número, contatos, conversas, mensagens e automações isolados.
 
-> **Estado: MVP de demonstração.** Fases 0 a 6 concluídas. A integração com a Meta foi testada **apenas offline** (payloads assinados localmente e `fetch` simulado); ela ainda **não foi validada com a Meta real**. Detalhes e limitações em [`docs/05-whatsapp-integration.md`](docs/05-whatsapp-integration.md) e [`docs/10-development-roadmap.md`](docs/10-development-roadmap.md).
+> **Estado: MVP de demonstração.** Fases 0 a 6 concluídas. A integração com a Meta foi testada **apenas offline** (payloads assinados localmente e `fetch` simulado); ela ainda **não foi validada com a Meta real** (os formatos foram conferidos na documentação oficial). Detalhes e limitações em [`docs/05-whatsapp-integration.md`](docs/05-whatsapp-integration.md) e [`docs/10-development-roadmap.md`](docs/10-development-roadmap.md).
 
 ## O que existe
 - Cadastro de empresa, login, sessões com refresh rotativo, papéis (proprietário / administrador / atendente).
@@ -39,7 +39,7 @@ Segredos necessários no `.env`: `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` (≥ 
 
 ## Testes e verificações
 ```bash
-npm test                 # 86 testes (Vitest + Supertest) contra um PostgreSQL temporário real
+npm test                 # 101 testes (Vitest + Supertest) contra um PostgreSQL temporário real
 npm run typecheck        # backend e frontend
 ```
 Os testes cobrem autenticação, isolamento entre empresas, integridade do banco, webhook, envio, atendimento, automações e métricas. **Não há testes automatizados de frontend**; a interface foi validada manualmente no Chrome.
